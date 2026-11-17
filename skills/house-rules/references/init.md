@@ -38,7 +38,12 @@ Before writing anything, show for each part one line per file, then the dev tool
 The files, in this order: `.house-rules/principles.md`, `.house-rules/profile.md`, `.house-rules/addons/<id>.md` for each add-on, `.house-rules/templates/<path>` for each file in the profile's `templates/`, `.house-rules/checklist.md`, `.house-rules/deviations.md` (`keep` if it exists, else `write`), the rows of `## Files to copy` (profile, then add-ons), then the card file(s).
 
 Then:
-- `Dev tools missing: <command>`, when something is missing. The tools are the words of the command after its first three words (`npm install -D`, `uv add --dev`), without options, each with a trailing `@<version>` removed; one is missing when its name does not appear in the text of the part's `package.json` (npm command) or `pyproject.toml` (other commands). For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
+- `Dev tools missing: <command>`, when something is missing. The tools are the words of the command after its first three words (`npm install -D`, `uv add --dev`), without options, each with a trailing `@<version>` removed (`@eslint/js@9` is `@eslint/js`). Check that each one is **installed**, not only named in a file, from the part's folder:
+  - npm: the file `node_modules/<name>/package.json` exists in the part or in a parent folder up to the repository root (a workspace).
+  - uv: `uv pip show <name>` exits 0 (it reads the project's `.venv`). Without uv: `python3 -m pip show <name>` in the project's environment.
+  - A tool that is in `package.json` / `pyproject.toml` but not installed: say `Dev tools declared but not installed: run npm install` (or `uv sync`), and keep it in the missing list until it is installed.
+  For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
+- `ASK Biome`, when the part has `biome.json` or `biome.jsonc` and the profile copies a Prettier, oxlint or ESLint config: Biome already formats and lints these files, and two formatters on the same files undo each other. Ask the user: (a) keep Biome: skip the Prettier, oxlint and ESLint rows of `## Files to copy`, drop those tools from the dev tools command, and use `npx biome format --write {files}` as format fix and `npx biome lint {files}` as lint on the card (the typecheck stays); or (b) install the profile's tools anyway and remove Biome themselves. Write the answer in `deviations.md`.
 - `Format the whole project once, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card).
 
 Example:

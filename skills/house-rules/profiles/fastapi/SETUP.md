@@ -25,7 +25,7 @@ Evidence for a part: the condition above, and how many source files import `fast
 | step | command | scope |
 |---|---|---|
 | format fix | `uv run ruff format {files}` | changed files |
-| lint | `uv run ruff check {files}` | changed files |
+| lint | `uv run ruff check --output-format concise {files}` | changed files |
 | typecheck | `uv run mypy {package}` | whole project |
 | boundaries | `uv run lint-imports` | whole project |
 
