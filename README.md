@@ -17,7 +17,7 @@ Ask the agent in the project:
 
 | Mode | What it does |
 |---|---|
-| `init` | Sets up a project. The agent finds the stack (in each part of a repository with several stacks), shows the plan, and writes only after you confirm: a `.house-rules/` folder (principles, the profile, review checklist, `deviations.md`, starting templates), the profile's config files where the project has none, and a short card in `CLAUDE.md` / `AGENTS.md`. On a project with existing code it proposes a refactoring plan first. |
+| `init` | Sets up a project. The agent finds the stack (in each part of a repository with several stacks), shows the plan, and writes only after you confirm: a `.house-rules/` folder (principles, the profile, review checklist, `deviations.md`, starting templates), the profile's config files where the project has none, and a short card in `CLAUDE.md` / `AGENTS.md`. On a project with existing code it records where the layout differs from the profile (new code follows the existing layout) and offers a refactoring plan only as an option. |
 | `apply` | The default for every coding task: find what exists, reuse or extend it, create only what is missing, in the place the Map gives; run the card's checks before saying done. |
 | `update` | After the skill or your profile changed: the agent compares what it would write with what is in the project, shows the differences, keeps files you edited by hand, and writes only after you confirm. |
 | `analyze <path>` | Reads a repo you wrote and turns your conventions into a profile of your own, saved in `~/.house-rules/profiles/<id>/` after you confirm it. It reads code, so it costs tokens. |

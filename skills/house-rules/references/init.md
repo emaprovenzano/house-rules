@@ -28,11 +28,11 @@ Each part is set up on its own: its own `.house-rules/` and its own card.
 6. Check commands: the rows of the profile's `## Checks` (the variant's lint commands if it has any), then each add-on's extra linter, with `{package}` replaced by the code root.
 
 ### 3. Show the plan
-Before writing anything, show for each part one line per file, then the dev tools line. Verbs:
+Before showing it, read every file it depends on: the `SETUP.md` of the profile and of each add-on that applies, and the part's existing configs. The plan must be complete: no "not read yet", no tool left out. Before writing anything, show for each part one line per file, then the layout differences (step 8), then the dev tools line. Verbs:
 - `write <path>`: the file does not exist, or is one of the files house-rules writes (they are rewritten each time).
 - `keep <path> (existing config wins)`: one of the `skip if exists` globs of the file's row matches a file of the part. Name that file. If it holds exactly what would be written, say `(already the house-rules version)`. A kept config does not enforce the profile's rules it does not cover: name them, from the profile's `## Gates` table. A kept Prettier config that lacks a plugin the profile or an add-on needs: add `Add to its plugins: <names>`.
 - `append <path> (<tables>)`: the row's `how` is `append missing tables` and the target lacks those tables. If it has them all: `keep <path> (tables already present)`.
-- `ASK replace <path>`: no `skip if exists` match, but a file in the row's `replaces` exists. Ask. With the user's OK: `remove <path> (replaced by <target>)` and `write <target>`. Without it: `skip`.
+- `ASK replace <path>`: no `skip if exists` match, but a file in the row's `replaces` exists (`<path>` is that file, for example `ASK replace .oxlintrc.json (with oxlint.config.ts)`). When no file in `replaces` exists, the row is a plain `write`. Ask. With the user's OK: `remove <path> (replaced by <target>)` and `write <target>`. Without it: `skip`.
 - `skip <path>`: something you did not do because the user declined it.
 
 The files, in this order: `.house-rules/principles.md`, `.house-rules/profile.md`, `.house-rules/addons/<id>.md` for each add-on, `.house-rules/templates/<path>` for each file in the profile's `templates/`, `.house-rules/checklist.md`, `.house-rules/deviations.md` (`keep` if it exists, else `write`), the rows of `## Files to copy` (profile, then add-ons), then the card file(s).
@@ -41,7 +41,7 @@ Then:
 - `Dev tools missing: <command>`, when something is missing. The tools are the words of the command after its first three words (`npm install -D`, `uv add --dev`), without options, each with a trailing `@<version>` removed (`@eslint/js@9` is `@eslint/js`). Check that each one is **installed**, not only named in a file, from the part's folder:
   - npm: the file `node_modules/<name>/package.json` exists in the part or in a parent folder up to the repository root (a workspace).
   - uv: `uv pip show <name>` exits 0 (it reads the project's `.venv`). Without uv: `python3 -m pip show <name>` in the project's environment.
-  - A tool that is in `package.json` / `pyproject.toml` but not installed: say `Dev tools declared but not installed: run npm install` (or `uv sync`), and keep it in the missing list until it is installed.
+  - A tool that is in `package.json` / `pyproject.toml` but not installed: say `Dev tools declared but not installed: run npm install` (or `uv sync`), and keep it in the missing list until it is installed. A part with no `node_modules` (npm) or no `.venv` (uv) at all always gets this line.
   For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
 - `ASK Biome`, when the part has `biome.json` or `biome.jsonc` and the profile copies a Prettier, oxlint or ESLint config: Biome already formats and lints these files, and two formatters on the same files undo each other. Ask the user: (a) keep Biome: skip the Prettier, oxlint and ESLint rows of `## Files to copy`, drop those tools from the dev tools command, and use `npx biome format --write {files}` as format fix and `npx biome lint {files}` as lint on the card (the typecheck stays); or (b) install the profile's tools anyway and remove Biome themselves. Write the answer in `deviations.md`.
 - `Format the whole project once, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card).
@@ -69,7 +69,7 @@ For each part, in its folder:
 3. `.house-rules/addons/<id>.md`: a copy of each add-on's `ADDON.md`.
 4. `.house-rules/templates/<path>`: a copy of each file under the profile's `templates/`, at the same relative path.
 5. `.house-rules/checklist.md`: the text of `<skill>/references/review-checklist.md` without trailing blank lines; then a blank line, `## Profile`, a blank line, and the lines of the `## Review checklist` section of `PROFILE.md` (after its heading, up to the next `## ` heading or the end, without trailing blank lines); then, for each add-on in order, a blank line, `## Add-on <id>`, a blank line, and the lines of the `## Review checklist` section of its `ADDON.md` in the same way. The file ends with one newline.
-6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, `none`.
+6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, then the layout differences of step 8 (one line each) or `none`. If it exists, add the step 8 lines it does not have yet and keep the rest.
 7. The rows of `## Files to copy` of the profile, then of each add-on, following the columns:
    - `copy`: write the file at `target` with the content of `source`, unless `skip if exists` matches (then `keep`) or `replaces` applies (`ASK replace`, above). Parent folders are created. A target with no `skip if exists` is written every time.
    - `append missing tables`: for each TOML table header of the source (a line `[name]`), append the table, with its lines, to the end of the target (after a blank line) when the target has no `[name]` line; create the target if missing. Never change a table the target has.
@@ -87,6 +87,7 @@ The block is these lines, in this order:
 1. `<!-- house-rules:start profile=<id> version=0.3.0 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
+   - if step 8 found layout differences, the `This project: …` paragraph, after the add-on lines and just before `Checks:`;
    - `{{PACKAGE}}` replaced by the code root;
    - `{{CHECKS}}` replaced by `run these once before saying done, fix what they report, and if one cannot run say so to the user:` followed by a space and the commands of step 2.6 in backticks, in the order of `## Checks` (format fix, lint, typecheck, boundaries, add-on linters), separated by `; `, ending with a period. `{files}` is written `<changed files>`. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
 3. If the part has `graphify-out/graph.json`, after a blank line, this line as it is (its backticks are part of the text):
@@ -112,7 +113,12 @@ In `AGENTS.md` the rows name the part's `AGENTS.md`. A session started inside a 
 Show the command from the plan. Run it, in the part's folder, only with the user's OK. If it fails, report the failure and the exact command to run by hand. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
 
 ### 8. Existing code
-If the project already has source files, setting up is not enough. Before applying, compare the code with the profile's Map and Layers and propose a structural refactoring plan (what moves, what is renamed, what is split, in steps, each step behaviour-preserving and verified by the project's build and tests). Without that refactoring the skill does not apply to the project: say so. If the user declines, do not apply.
+A project that already has source files is set up all the same: never stop or wait for a refactoring. The profile's Map and Layers apply to new code; existing code is not moved.
+1. Before writing the plan (step 3), compare the part's folders with the profile's Map (the "Where things go" table of `CARD.md`) and Layers. For each kind of thing the project already keeps somewhere else, note the pair, for example `routes/pages: src/routes/ (profile: src/app/routes/)`, `domain components: src/components/<Domain>/ (profile: src/components/<domain>/)`. Only folders that exist and hold code count; do not list what the project simply does not have yet.
+2. Show these pairs in the plan, under the part, as `Existing layout differs from the profile:`.
+3. Write them in `.house-rules/deviations.md` (replacing `none`), one line each: `<kind>: <project folder> (profile: <profile folder>)`.
+4. Put them on the card too (step 5): a paragraph `This project: <kind> in <project folder>; <kind> in <project folder>.` so new code goes where the same kind of code already is, not into a second, parallel structure.
+5. After the report, offer a structural refactoring plan as an option (what moves, what is renamed, what is split, in steps, each behaviour-preserving and verified by the project's build and tests). Do it only if the user asks for it.
 
 ### 9. Report
 What was written, what was kept and why (name the rules a kept config does not cover), what needs an answer, the next steps (install the dev tools, commit the formatting separately, then the setup), and the checks that could not run.
