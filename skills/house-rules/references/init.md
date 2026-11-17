@@ -60,7 +60,7 @@ Profile: react (published, variant default, code root src) from <skill>/profiles
 Dev tools missing: stylelint. Run: npm install -D prettier typescript oxlint stylelint
 Format the whole project once, in its own commit: npx prettier --write src
 ```
-Wait for the user's OK. Also ask which agents use the project (step 5).
+Wait for the user's OK. In the same message ask which agents use the project (step 5) and, when dev tools are missing, whether to install them now (step 7): the user answers all of it at once.
 
 ### 4. Write the files
 For each part, in its folder:
@@ -107,10 +107,10 @@ house-rules: this folder holds parts with their own code rules. Before changing 
 - frontend/ : frontend/CLAUDE.md
 <!-- house-rules:end -->
 ```
-In `AGENTS.md` the rows name the part's `AGENTS.md`. A session started inside a part reads that part's own card. Replace the block if there is one, as in step 5.
+That block is for `CLAUDE.md`. In `AGENTS.md` each row names the part's `AGENTS.md` (`- backend/ : backend/AGENTS.md`); check both files before the report. A session started inside a part reads that part's own card. Replace the block if there is one, as in step 5.
 
 ### 7. Dev tools
-Show the command from the plan. Run it, in the part's folder, only with the user's OK. If it fails, report the failure and the exact command to run by hand. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
+Show the command from the plan. Run it, in the part's folder, only with the user's OK. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
 
 ### 8. Existing code
 A project that already has source files is set up all the same: never stop or wait for a refactoring. The profile's Map and Layers apply to new code; existing code is not moved.

@@ -107,4 +107,5 @@ A new domain is covered only after the section is written again: run `update`.
 - `ruff check --fix` runs before `ruff format`, as Ruff recommends, so imports are sorted and unused ones removed. When you fix by hand, use that order.
 - Without `uv` (`requirements*.txt`, no `uv.lock`; see Toolchains in `PROFILE.md`) the commands lose the `uv run` prefix: `ruff ...`, `mypy ...`, `lint-imports`.
 - `mypy` and `lint-imports` look at the whole project.
+- An agent sandbox that allows writes only inside the project (Codex) can block `uv run`, which uses the cache in `~/.cache/uv`. Then run the same commands with `UV_CACHE_DIR=.uv-cache` (add `.uv-cache/` to `.gitignore`) or another writable folder, and `uv run --no-sync` once the environment is installed.
 - `lint-imports` prints, for each broken contract, the chain of imports (`app.items.router -> app.users.repository (l.1)`): the file and line to fix are in its first hop.
