@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN" "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!-- Checkstyle config for the house-rules `spring` profile. Formatting is Spotless's job; this file holds only the rules a formatter cannot fix. -->
+<module name="Checker">
+  <property name="severity" value="error"/>
+  <!-- SP-LAY-01 applies only to controllers. -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="controllerRepository"/>
+    <property name="files" value="^(?!.*Controller\.java$).*$"/>
+  </module>
+  <module name="TreeWalker">
+    <!-- CORE-DONE-03 -->
+    <module name="UnusedImports"/>
+    <module name="UnusedLocalVariable"/>
+    <!-- SP-PAT-01 -->
+    <module name="MatchXpath">
+      <property name="id" value="fieldInjection"/>
+      <property name="query" value="//OBJBLOCK/VARIABLE_DEF[./MODIFIERS/ANNOTATION/IDENT[@text='Autowired']]"/>
+      <message key="matchxpath.match" value="SP-PAT-01: inject through the constructor (final field), not @Autowired on a field."/>
+    </module>
+    <!-- SP-LAY-02: repositories and entities stay package-private, so other domains cannot reach them. -->
+    <module name="MatchXpath">
+      <property name="id" value="publicRepository"/>
+      <property name="query" value="//INTERFACE_DEF[./MODIFIERS/LITERAL_PUBLIC][./IDENT[ends-with(@text, 'Repository')]]"/>
+      <message key="matchxpath.match" value="SP-LAY-02: a repository is package-private; other domains call the service."/>
+    </module>
+    <module name="MatchXpath">
+      <property name="id" value="publicEntity"/>
+      <property name="query" value="//CLASS_DEF[./MODIFIERS/LITERAL_PUBLIC][./MODIFIERS/ANNOTATION/IDENT[@text='Entity']]"/>
+      <message key="matchxpath.match" value="SP-LAY-02: an entity is package-private; other domains get records from the service."/>
+    </module>
+    <!-- SP-LAY-01 -->
+    <module name="MatchXpath">
+      <property name="id" value="controllerRepository"/>
+      <property name="query" value="//IDENT[ends-with(@text, 'Repository')]"/>
+      <message key="matchxpath.match" value="SP-LAY-01: a controller calls a service, never a repository."/>
+    </module>
+  </module>
+</module>

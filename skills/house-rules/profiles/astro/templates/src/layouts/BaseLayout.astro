@@ -1,0 +1,30 @@
+---
+// Page shell: <head> metadata in one place (AS-LAY-04) and the global styles, imported once (AS-PAT-01).
+import "@/styles/global.css";
+import { SITE } from "@/lib/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = SITE.description, image } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} · ${SITE.name}`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, SITE.url)} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

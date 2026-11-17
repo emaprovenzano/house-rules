@@ -1,0 +1,1 @@
+Styles (Tailwind): use the theme tokens (`@theme` in the main CSS file), no arbitrary values like `[#1a2b3c]` when a token exists; write class names whole, never build them from pieces; repeated class groups become a component, not `@apply`.

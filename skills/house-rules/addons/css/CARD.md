@@ -1,0 +1,1 @@
+Styles (CSS): colours, spacing, radii, font sizes and shadows come from the design tokens (`var(--…)`), never raw values; styles are scoped to their component, global selectors only in the global styles file.
