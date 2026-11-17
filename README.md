@@ -1,47 +1,89 @@
+<div align="center">
+
 # house-rules
 
-A skill that makes coding agents write code the way a project expects: look at what exists before writing, reuse instead of rewriting, put each thing where the project's map says, leave formatting and linting to the project's own tools.
+**Make coding agents write code the way your project expects.**
+
+Look at what exists before writing · reuse instead of rewriting · put each thing where the project's map says · leave formatting and linting to the project's own tools.
+
+![version](https://img.shields.io/badge/version-0.1.0-blue)
+![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
+![license](https://img.shields.io/badge/license-Apache--2.0-green)
+
+<img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-supported-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=1a1a1a" height="28">
+<img alt="Codex" src="https://img.shields.io/badge/Codex-supported-10A37F?style=for-the-badge&logo=gnometerminal&logoColor=white&labelColor=1a1a1a" height="28">
+<img alt="OpenCode" src="https://img.shields.io/badge/OpenCode-supported-6B7280?style=for-the-badge&logo=opencode&logoColor=white&labelColor=1a1a1a" height="28">
+
+</div>
 
 It is a method, not a set of tastes. SCSS or Tailwind, tests or not, Redux or not: those come from the project or from your own profile.
 
-It is text only: Markdown, tool config files and code templates. There is no program, no hook and no plugin. The agent does every step by following the files in `skills/house-rules/`.
+It is text only: Markdown, tool config files and code templates. There is no program to install, no hook and no plugin. The agent does every step by following the files in `skills/house-rules/`.
 
-## Install
+## Quick start
 ```sh
-npx skills add emaprovenzano/house-rules
+npx skills add emaprovenzano/house-rules -g
 ```
-Or from a local clone: `npx skills add <path to this folder>`. Use `-g` to install for your user, and `-a claude-code` (or `codex`, `opencode`) to pick the agent.
+Then, in a project, ask the agent:
+> Set up house-rules in this project.
+
+It shows the plan and asks before writing anything. Use `-a claude-code` (or `codex`, `opencode`) to pick the agents; from a local clone, `npx skills add <path to this folder>`.
+
+## Agents
+Tested on a FastAPI backend plus a React frontend (the official full-stack template), each prompt in a new session: Claude Code with Haiku, Codex, OpenCode with DeepSeek flash.
+
+| | Claude Code | Codex | OpenCode |
+|---|:---:|:---:|:---:|
+| Reads the card of the part before writing | ✅ | ✅ | ✅ |
+| Runs the card's checks before saying done, unprompted | ✅ | ✅ | ✅ |
+| Fixes what the checks report, never "done" with open errors | ✅ | ✅ | ✅ |
+| Updates every caller when a function changes | ✅ | ✅ | ✅ |
+| `init` done by the agent (plan, questions, files, card) | ✅ | not tested yet | not tested yet |
+
+Any agent that reads `CLAUDE.md` or `AGENTS.md` gets the card; the skill itself is needed only for `init`, `update`, `analyze` and reviews.
 
 ## Use
-Ask the agent in the project:
-
 | Mode | What it does |
 |---|---|
-| `init` | Sets up a project. The agent finds the stack (in each part of a repository with several stacks), shows the plan, and writes only after you confirm: a `.house-rules/` folder (principles, the profile, review checklist, `deviations.md`, starting templates), the profile's config files where the project has none, and a short card in `CLAUDE.md` / `AGENTS.md`. On a project with existing code it records where the layout differs from the profile (new code follows the existing layout) and offers a refactoring plan only as an option. |
+| `init` | Sets up a project. The agent finds the stack (in each part of a repository with several stacks), shows the plan with the evidence, asks what it needs (agents, tools to install, a conflicting formatter such as Biome), and writes only after you confirm. On a project with existing code it records where the layout differs from the profile, so new code follows the existing layout; a refactoring plan is only offered. |
 | `apply` | The default for every coding task: find what exists, reuse or extend it, create only what is missing, in the place the Map gives; run the card's checks before saying done. |
 | `update` | After the skill or your profile changed: the agent compares what it would write with what is in the project, shows the differences, keeps files you edited by hand, and writes only after you confirm. |
 | `analyze <path>` | Reads a repo you wrote and turns your conventions into a profile of your own, saved in `~/.house-rules/profiles/<id>/` after you confirm it. It reads code, so it costs tokens. |
 
-The card lists the check commands (format, lint, typecheck, import boundaries). The agent runs them before it finishes; if one cannot run, it says so. Nothing forces it to: pre-commit and CI are the backstop (`skills/house-rules/references/checks.md`).
+## What `init` writes in a project
+- `.house-rules/`: the principles, the chosen profile and add-ons, the review checklist, `deviations.md` (the project's own exceptions, never overwritten) and the profile's starting templates.
+- The profile's tool configs, only where the project has none: an existing config always wins.
+- A short card in `CLAUDE.md` (Claude Code) and / or `AGENTS.md` (Codex, OpenCode and other agents): what goes where, the rules most often broken, and the check commands for this project (for example one `tsc --noEmit -p` per tsconfig). The marker `<!-- house-rules:start profile=<id> version=<x.y.z> -->` records the profile and the version.
+- **A repository with several stacks** (`backend/` + `frontend/`, `apps/*`): each part gets its own `.house-rules/` and card; the root card points to them.
+
+Files are copied into the project so the rules work for anyone who clones it, in CI and in cloud sessions, without the skill installed.
 
 ## Profiles
 | Profile | Stack | Format | Lint | Types | Layer imports |
 |---|---|---|---|---|---|
-| `react` | React + TypeScript + Vite | Prettier | oxlint | tsc | oxlint |
+| `react` | React + TypeScript + Vite | Prettier | oxlint | tsc | checked (oxlint) |
 | `next` | Next.js (App Router) | Prettier | ESLint | tsc | review |
 | `astro` | Astro | Prettier | ESLint | astro check | review |
-| `fastapi` | FastAPI + SQLAlchemy + Pydantic | ruff format | ruff | mypy | import-linter |
-| `express` | Express + TypeScript | Prettier | oxlint | tsc | oxlint |
-| `spring` | Spring Boot + Maven | Spotless | Checkstyle | `mvn compile` | Checkstyle, Spring Modulith |
+| `fastapi` | FastAPI + SQLAlchemy + Pydantic | ruff format | ruff | mypy | checked (import-linter) |
+| `express` | Express + TypeScript | Prettier | oxlint | tsc | checked (oxlint) |
+| `spring` | Spring Boot + Maven | Spotless | Checkstyle | `mvn compile` | checked (Checkstyle, Modulith) |
 
-"Review" means no tool decides it: it is an item of the review checklist.
+"Checked" means a tool reports a wrong import; "review" means it is an item of the review checklist. `react` and `fastapi` were tested live; the others were ported from the same rules but not run on a real project yet.
 
-Add-ons, applied when the project uses them: `css`, `scss`, `tailwind` (stylelint, Tailwind class order) and `react-core` (components, hooks and state, shared by `react`, `next` and React islands in `astro`).
+**Add-ons**, applied when the project uses them: `css`, `scss`, `tailwind` (stylelint, Tailwind class order) and `react-core` (components, hooks and state, shared by `react`, `next` and React islands in `astro`).
 
 A profile is a folder with `PROFILE.md` (the rules), `CARD.md` (the short card), `SETUP.md` (detection, commands, files to copy), `files/` (config files) and optionally `templates/`. Format: `skills/house-rules/references/profile-contract.md`.
 
 ## Your own profiles
 Profiles in `~/.house-rules/profiles/<id>/`, in the same format, take precedence over the published ones for the same stack. `analyze` writes them.
+
+## Limits
+- **Nothing forces the checks.** The agent runs them because the card says so; in the tests above every agent did, every time. Pre-commit and CI are the backstop: `skills/house-rules/references/checks.md` shows how to run the same commands there.
+- `init` and `update` are done by the agent, so two runs can differ in wording; the card text itself is copied word for word from the profile.
+- The checks need the project's tools installed. `init` lists the missing ones and installs them only with your OK; a check that cannot run is reported, never counted as passed.
+- Some agents (Codex, OpenCode) load the skill on most prompts even when the card is enough: it works, at the cost of extra tokens.
+- **A stack without a profile** gets the principles and `analyze`, with no checks.
+- Rules shape what the agent writes; they do not guarantee it.
 
 ## What is where
 - `skills/house-rules/SKILL.md`: the entry point.
@@ -49,5 +91,8 @@ Profiles in `~/.house-rules/profiles/<id>/`, in the same format, take precedence
 - `skills/house-rules/profiles/`, `addons/`: the stacks.
 - `skills/house-rules/templates/`: sections for task specs and a prompt for delegating to another agent.
 
+## Credits
+Some ideas, rewritten in this project's own words, come from [andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) (thinking before coding, simplicity, surgical changes, verified goals) and [ponytail](https://github.com/DietrichGebert/ponytail) (trying cheaper answers before new code, marking deliberate limits, the review report). Both are MIT licensed.
+
 ## License
-Apache-2.0.
+Apache-2.0. See `LICENSE` and `NOTICE`.

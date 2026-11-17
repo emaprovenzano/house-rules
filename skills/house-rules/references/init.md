@@ -2,7 +2,7 @@
 
 There is no setup program: you do every step below, following these files. The result is the same each time: the `.house-rules/` folder, a card in `CLAUDE.md` and / or `AGENTS.md`, and the profile's config files. Show the plan first, and write nothing before the user's OK.
 
-`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.3.0`.
+`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.1.0`.
 
 ## Steps
 
@@ -84,7 +84,7 @@ Never overwrite an existing config. Replace a file in `replaces` only with the u
 Ask which agents the user works with: Claude Code reads `CLAUDE.md`; Codex and OpenCode read `AGENTS.md`. Default: both files. Write the same card block in each file, in each part.
 
 The block is these lines, in this order:
-1. `<!-- house-rules:start profile=<id> version=0.3.0 -->`, with the profile's id.
+1. `<!-- house-rules:start profile=<id> version=0.1.0 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
    - if step 8 found layout differences, the `This project: …` paragraph, after the add-on lines and just before `Checks:`;
@@ -101,7 +101,7 @@ If the file already has a block (a line starting with `<!-- house-rules:start` a
 ### 6. A repository with several parts
 The repository root gets a card too, in `CLAUDE.md` and / or `AGENTS.md`, listing the parts and where each part's card is:
 ```
-<!-- house-rules:start profile=workspace version=0.3.0 -->
+<!-- house-rules:start profile=workspace version=0.1.0 -->
 house-rules: this folder holds parts with their own code rules. Before changing files in a part, read its rules.
 - backend/ : backend/CLAUDE.md
 - frontend/ : frontend/CLAUDE.md
