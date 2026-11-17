@@ -6,7 +6,7 @@ source: published
 extends: null
 ---
 
-<!-- Detection, gate commands and installed config files are in profile.toml. -->
+<!-- Detection, gate commands and installed config files are in SETUP.md. -->
 
 # FastAPI + SQLAlchemy + Pydantic
 
@@ -99,7 +99,7 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 
 - **FA-CHO-01** `review` — Database: SQLAlchemy 2 (`Mapped`, `mapped_column`) with Pydantic schemas kept separate by default; SQLModel or another ORM if the project has it.
 - **FA-CHO-02** `review` — Type checker: mypy in strict mode by default; ty (faster, still beta) or pyright if the project uses it.
-- **FA-CHO-03** `review` — Tests: none by default (no `test` gate in `profile.toml`); with pytest, new code follows the existing tests.
+- **FA-CHO-03** `review` — Tests: none by default (no `test` gate in `SETUP.md`); with pytest, new code follows the existing tests.
 - **FA-CHO-04** `review` — Migrations: Alembic if the project has it; new tables come with a migration.
 
 ## Protected paths
@@ -109,10 +109,10 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CORE-FORMAT-01 | `ruff format --check` on changed files | checks/pyproject.toml | block |
-| CORE-DONE-03 | `ruff check` (`F401`, `F841`, `ARG001`) | checks/pyproject.toml | block |
-| FA-LAY-01, FA-LAY-02 | import-linter contracts built from the packages in `app/` | checks/boundaries.py | block |
-| — | `mypy app` (strict) | checks/pyproject.toml | block |
+| CORE-FORMAT-01 | `ruff format --check` on changed files | files/pyproject.toml | block |
+| CORE-DONE-03 | `ruff check` (`F401`, `F841`, `ARG001`) | files/pyproject.toml | block |
+| FA-LAY-01, FA-LAY-02 | import-linter contracts built from the packages in `app/` | `[tool.importlinter]` in `pyproject.toml`, written as `SETUP.md` says | block |
+| — | `mypy app` (strict) | files/pyproject.toml | block |
 
 `ruff check --fix` runs before `ruff format`, as Ruff recommends, so imports are sorted and unused ones removed without the model seeing them ([Ruff formatter](https://docs.astral.sh/ruff/formatter/)). The editor uses Ruff too, so saving and the gate agree. mypy and the boundary check look at the whole project and run once, when the agent finishes. Rules from the official template: `E W F I B C4 UP ARG001 T201`.
 

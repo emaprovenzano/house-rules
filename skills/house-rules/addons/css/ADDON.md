@@ -18,7 +18,7 @@ How styles are written with plain CSS. Where the files go (next to the component
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CSS-PAT-02 | stylelint (`stylelint-config-recommended`, `declaration-no-important`) on changed `.css` files | checks/stylelint.config.mjs | block |
+| CSS-PAT-02 | stylelint (`stylelint-config-recommended`, `declaration-no-important`) on changed `.css` files | files/stylelint.config.mjs | block |
 
 ## Review checklist
 - CSS-MAP-01 No raw colour, spacing or size values where a token exists; new values become tokens.

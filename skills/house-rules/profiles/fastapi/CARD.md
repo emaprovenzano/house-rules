@@ -1,4 +1,4 @@
-<!-- house-rules card: `init` copies this block into the project's CLAUDE.md / AGENTS.md. Keep it short: it is loaded on every task. -->
+<!-- house-rules card: the agent copies this block into the project's CLAUDE.md / AGENTS.md. Keep it short: it is loaded on every task. -->
 ## Code rules (house-rules, profile `fastapi`)
 Where things go, inside `{{PACKAGE}}/<domain>/` (plural name, one package per domain):
 | What | Module |

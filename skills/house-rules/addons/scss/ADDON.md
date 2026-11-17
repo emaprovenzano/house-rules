@@ -20,7 +20,7 @@ How styles are written with SCSS. Where the files go is in the framework profile
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| SC-PAT-01, SC-PAT-02, SC-PAT-03 | stylelint (`stylelint-config-recommended-scss`, `at-rule-disallowed-list: import`, `max-nesting-depth: 3`) on changed `.scss` files | checks/stylelint.config.mjs | block |
+| SC-PAT-01, SC-PAT-02, SC-PAT-03 | stylelint (`stylelint-config-recommended-scss`, `at-rule-disallowed-list: import`, `max-nesting-depth: 3`) on changed `.scss` files | files/stylelint.config.mjs | block |
 
 ## Review checklist
 - SC-MAP-01 No raw values where a token exists; new values become tokens in `_tokens.scss`.

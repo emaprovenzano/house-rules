@@ -6,7 +6,7 @@ source: published
 extends: null
 ---
 
-<!-- Detection, gate commands and installed config files are in profile.toml. -->
+<!-- Detection, gate commands and installed config files are in SETUP.md. -->
 
 # Express 5 + TypeScript (Node)
 
@@ -102,7 +102,7 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 - **EX-CHO-01** `review` — Runtime: Node 24 LTS or newer runs `src/server.ts` directly (`node --watch` in development); `tsx` or a `tsc` build if the project has one.
 - **EX-CHO-02** `review` — Data: no database library is imposed (Prisma, Drizzle, Kysely, a driver); whatever the project uses lives behind the repository.
 - **EX-CHO-03** `review` — TypeScript 7 for type checking, oxlint for linting (typescript-eslint does not run on TypeScript 7 yet). A project with ESLint keeps it; the layer rules are then review items.
-- **EX-CHO-04** `review` — Tests: none by default (no `test` gate in `profile.toml`); with a runner (`node:test`, vitest), new code follows the existing tests.
+- **EX-CHO-04** `review` — Tests: none by default (no `test` gate in `SETUP.md`); with a runner (`node:test`, vitest), new code follows the existing tests.
 - **EX-CHO-05** `review` — Express 5. In an Express 4 project async errors do not reach the error handler by themselves: keep the project's existing wrapper.
 
 ## Protected paths
@@ -112,9 +112,9 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CORE-FORMAT-01 | `prettier --check` on changed files | checks/.prettierrc | block |
-| CORE-DONE-03, EX-LAY-01, EX-LAY-02, EX-LAY-03, EX-PAT-04, EX-PAT-05 | `oxlint -f agent --quiet` on changed files (`no-unused-vars`, `no-restricted-imports` by file role, `no-console`, `node/no-process-env`) | checks/oxlint.config.ts | block |
-| EX-PAT-06 | `tsc` (`erasableSyntaxOnly`, `verbatimModuleSyntax`, `strict`) | checks/tsconfig.json | block |
+| CORE-FORMAT-01 | `prettier --check` on changed files | files/.prettierrc | block |
+| CORE-DONE-03, EX-LAY-01, EX-LAY-02, EX-LAY-03, EX-PAT-04, EX-PAT-05 | `oxlint -f agent --quiet` on changed files (`no-unused-vars`, `no-restricted-imports` by file role, `no-console`, `node/no-process-env`) | files/oxlint.config.ts | block |
+| EX-PAT-06 | `tsc` (`erasableSyntaxOnly`, `verbatimModuleSyntax`, `strict`) | files/tsconfig.json | block |
 
 The layer rules match the import string by file role (`./payments.repository.ts`, `../users/users.repository.ts`), so a new domain needs no config change. `tsc` looks at the whole project and runs once, when the agent finishes.
 

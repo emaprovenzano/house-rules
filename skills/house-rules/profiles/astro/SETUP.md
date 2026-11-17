@@ -1,0 +1,46 @@
+# Setup: astro
+
+What the agent does when it sets up a project with this profile (`references/init.md`). The profile's card is `CARD.md`. Module the code imports, as evidence that the folder is an Astro site: `astro`.
+
+## Detect
+All of these hold in the folder:
+- `package.json` exists and has the key `dependencies.astro`.
+
+Evidence for a part: the condition above, and how many source files import `astro`.
+
+## Add-ons
+- Included when their own detect holds: `react-core` (only when the project has React islands), `css`, `scss`, `tailwind`.
+
+## Dev tools
+`npm install -D prettier prettier-plugin-astro eslint @eslint/js typescript-eslint eslint-plugin-astro @astrojs/check typescript`. The add-ons' tools are appended to the command (`references/init.md`).
+
+## Files to copy
+| source | target | skip if exists | replaces (ask first) | how |
+|---|---|---|---|---|
+| `files/.prettierrc` | `.prettierrc` | `.prettierrc`, `.prettierrc.*`, `prettier.config.*` | | copy, then add plugins to existing config: `prettier-plugin-astro` |
+| `files/eslint.config.js` | `eslint.config.js` | `eslint.config.*` | | copy |
+
+`add plugins to existing config`: the `plugins` list of the Prettier config the project ends up with (the copied one, or the one that was kept) must hold `prettier-plugin-astro` (`.astro` files need the Astro parser). The Tailwind add-on appends its own plugin after this one.
+
+## Checks
+`{files}` = the changed files whose extension is `.astro`, `.ts` or `.tsx`. `{package}` is not used.
+
+| step | command | scope |
+|---|---|---|
+| format fix | `npx prettier --write {files}` | changed files |
+| lint | `npx eslint {files}` | changed files |
+| typecheck | `npx astro check --minimumSeverity error` | whole project |
+
+Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
+
+| step | command | scope |
+|---|---|---|
+| format check | `npx prettier --check {files}` | changed files |
+| lint fix | `npx eslint --fix {files}` | changed files |
+| format all (once, in its own commit) | `npx prettier --write src` | whole project |
+
+Add-on linters (stylelint) follow the add-ons' own `SETUP.md`.
+
+## Notes
+- oxlint does not read `.astro` files: ESLint with `eslint-plugin-astro` lints `.astro`, `.ts` and `.tsx`.
+- `astro check` type-checks the `.astro` and `.ts` files of the TypeScript project; `--minimumSeverity error` makes only errors count.

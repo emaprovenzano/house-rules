@@ -21,7 +21,7 @@ How styles are written with Tailwind CSS v4. The setup per framework (Vite plugi
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
 | TW-PAT-04 | Prettier with `prettier-plugin-tailwindcss` (the profile's format gate) | the project's Prettier config, `plugins` | block |
-| TW-PAT-05 | stylelint (`stylelint-config-recommended`, Tailwind at-rules allowed) on changed `.css` files | checks/stylelint.config.mjs | block |
+| TW-PAT-05 | stylelint (`stylelint-config-recommended`, Tailwind at-rules allowed) on changed `.css` files | files/stylelint.config.mjs | block |
 
 ## Review checklist
 - TW-MAP-01 New tokens are added to `@theme`, not hard-coded.

@@ -6,7 +6,7 @@ source: published
 extends: null
 ---
 
-<!-- Detection, gate commands and installed config files are in profile.toml. -->
+<!-- Detection, gate commands and installed config files are in SETUP.md. -->
 
 # Spring Boot + Maven (Java)
 
@@ -116,17 +116,17 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 - **SP-CHO-06** `review` — Tests: only `ModularityTests` runs as a gate; other tests follow the project's existing ones.
 
 ## Protected paths
-- **SP-PRO-01** `review` — Build configuration (`pom.xml`, `mvnw`, `.mvn/`, `.house-rules/checks/`) changes only when the task asks for it.
+- **SP-PRO-01** `review` — Build configuration (`pom.xml`, `mvnw`, `.mvn/`, `.house-rules/checkstyle.xml`) changes only when the task asks for it.
 - **SP-PRO-02** `review` — Applied database migrations are never edited; a change is a new migration.
 
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CORE-FORMAT-01 | Spotless with palantir-java-format and `removeUnusedImports`, on changed files | checks/maven.py; the `spotless-maven-plugin` block of `templates/pom.xml` | block |
-| CORE-DONE-03, SP-LAY-01, SP-PAT-01 | Checkstyle on changed files (`UnusedImports`, `UnusedLocalVariable`, `MatchXpath` rules with the rule ID in the message) | checks/checkstyle.xml; checks/maven.py | block |
-| SP-LAY-02 | `mvn compile` (package-private classes of another domain do not compile) and `ModularityTests` (`ApplicationModules.verify()`: cycles, `internal` packages), once when the agent finishes | checks/maven.py; `spring-modulith-starter-test` in `pom.xml` | block |
+| CORE-FORMAT-01 | Spotless with palantir-java-format and `removeUnusedImports`, on changed files | Maven command in `SETUP.md`; the `spotless-maven-plugin` block of `templates/pom.xml` | block |
+| CORE-DONE-03, SP-LAY-01, SP-PAT-01 | Checkstyle on changed files (`UnusedImports`, `UnusedLocalVariable`, `MatchXpath` rules with the rule ID in the message) | files/checkstyle.xml; Maven command in `SETUP.md` | block |
+| SP-LAY-02 | `mvn compile` (package-private classes of another domain do not compile) and `ModularityTests` (`ApplicationModules.verify()`: cycles, `internal` packages), once when the agent finishes | Maven command in `SETUP.md`; `spring-modulith-starter-test` in `pom.xml` | block |
 
-`checks/maven.py` runs every gate with `./mvnw` (or `mvn`) and prints one `path:line:col: message` line per error. Checkstyle runs through its plugin coordinates and needs nothing in `pom.xml`; Spotless and the Modulith test do: `init` reports them when `pom.xml` lacks them. Each Maven run takes seconds (format check about 2 s, Checkstyle about 5 s, compile and the Modulith test 10–20 s), so the edit hooks are slower than with the TypeScript profiles.
+Every gate runs with `./mvnw` (or `mvn`), with the commands in `SETUP.md`. Checkstyle runs through its plugin coordinates and needs nothing in `pom.xml`; Spotless and the Modulith test do: `init` reports them when `pom.xml` lacks them. Each Maven run takes seconds (format check about 2 s, Checkstyle about 5 s, compile and the Modulith test 10–20 s), so these checks are slower than the TypeScript profiles' ones.
 
 ## Review checklist
 - SP-MAP-01 `Application` alone in the root package.
@@ -155,5 +155,5 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 | Tool | Detect | Commands |
 |---|---|---|
 | Maven wrapper | `pom.xml` + `mvnw` | `./mvnw ...` |
-| Maven | `pom.xml`, no `mvnw` | `mvn ...` (`checks/maven.py` picks it) |
+| Maven | `pom.xml`, no `mvnw` | `mvn ...` (`SETUP.md` picks it) |
 | Gradle | `build.gradle(.kts)` | not supported yet |

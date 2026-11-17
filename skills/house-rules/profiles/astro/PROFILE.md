@@ -6,7 +6,7 @@ source: published
 extends: null
 ---
 
-<!-- Detection, gate commands and installed config files are in profile.toml. -->
+<!-- Detection, gate commands and installed config files are in SETUP.md. -->
 
 # Astro + TypeScript
 
@@ -105,7 +105,7 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 
 - **AS-CHO-01** `review` — Styling: scoped `<style>` with plain CSS by default; SCSS or Tailwind when the project uses them. Each option is described in `## Styling`.
 - **AS-CHO-02** `review` — UI framework: none by default; React (or another) only when the project already has the integration.
-- **AS-CHO-03** `review` — Tests: none by default (no `test` gate in `profile.toml`); if the project has a test runner, new code follows its existing tests.
+- **AS-CHO-03** `review` — Tests: none by default (no `test` gate in `SETUP.md`); if the project has a test runner, new code follows its existing tests.
 - **AS-CHO-04** `review` — Folder names: kebab-case by default.
 - **AS-CHO-05** `review` — Output: static by default; a server adapter only if the project already has one.
 
@@ -116,8 +116,8 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CORE-FORMAT-01 | `prettier --check` with `prettier-plugin-astro` on changed files | checks/.prettierrc | block |
-| CORE-DONE-03 | ESLint `no-unused-vars` (typescript-eslint) on `.astro`, `.ts`, `.tsx`; `astro check` for type errors | checks/eslint.config.js | block |
+| CORE-FORMAT-01 | `prettier --check` with `prettier-plugin-astro` on changed files | files/.prettierrc | block |
+| CORE-DONE-03 | ESLint `no-unused-vars` (typescript-eslint) on `.astro`, `.ts`, `.tsx`; `astro check` for type errors | files/eslint.config.js | block |
 
 - oxlint does not read `.astro` files, so this profile uses ESLint with `eslint-plugin-astro` (community plugin; its 3.x needs ESLint 10 and Node 22.22.3+ or 24.16+).
 - `astro check` needs `@astrojs/check` and `typescript`; it type-checks `.astro` and `.ts` files and blocks only on errors (`--minimumSeverity error`).

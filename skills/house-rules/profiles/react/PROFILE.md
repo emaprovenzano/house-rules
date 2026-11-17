@@ -6,7 +6,7 @@ source: published
 extends: null
 ---
 
-<!-- Detection, gate commands and installed config files are in profile.toml. -->
+<!-- Detection, gate commands and installed config files are in SETUP.md. -->
 
 # React + TypeScript
 
@@ -126,10 +126,10 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 
 - **RE-CHO-01** `review` — Styling: CSS Modules by default; SCSS or Tailwind when the project uses them. Each option is described in `## Styling`.
 - **RE-CHO-02** `review` — State: React only (`useState`, `useReducer`, context) by default; a state library (Redux Toolkit, Zustand…) only if the project already has it.
-- **RE-CHO-03** `review` — Tests: none by default (no `test` gate in `profile.toml`); if the project has a test runner, new code follows its existing tests.
+- **RE-CHO-03** `review` — Tests: none by default (no `test` gate in `SETUP.md`); if the project has a test runner, new code follows its existing tests.
 - **RE-CHO-04** `review` — Folder names: kebab-case (`user-profile/`) by default.
 - **RE-CHO-05** `review` — File names: named after their main export (`UserCard.tsx`, `useUser.ts`) by default, or kebab-case when the project already uses it (`user-card.tsx`).
-- **RE-CHO-06** `review` — Linter: the one the project already has. A project with `eslint.config.*` uses ESLint with `checks/eslint.config.js`; otherwise oxlint with `checks/oxlint.config.ts` (the linter the current Vite template installs).
+- **RE-CHO-06** `review` — Linter: the one the project already has. A project with `eslint.config.*` uses ESLint with `files/eslint.config.js`; otherwise oxlint with `files/oxlint.config.ts` (the linter the current Vite template installs).
 
 ## Protected paths
 - **RE-PRO-01** `review` — Tool configuration (`package.json` dependencies, lock files, `tsconfig*.json`, `eslint.config.*`, `.prettierrc`, the build tool config) changes only when the task asks for it.
@@ -138,16 +138,16 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CORE-FORMAT-01 | `prettier --check` on changed files | checks/.prettierrc | block |
-| CORE-DONE-03 | `tsc --noEmit` with `noUnusedLocals`, `noUnusedParameters`, run by checks/tsc.py on the root `tsconfig.json` (if it lists files) and on each project in its `references`; never `tsc -b` (TS6310, `*.tsbuildinfo`); linter `no-unused-vars` | project `tsconfig*.json`; checks/tsc.py; checks/oxlint.config.ts or checks/eslint.config.js | block |
-| RE-LAY-01, RE-LAY-02 | oxlint `no-restricted-imports` per folder (one override per feature and per domain folder, built from `src/features/` and `src/components/`); ESLint `import/no-restricted-paths` (same zones, on the resolved file) | checks/oxlint.config.ts; checks/eslint.config.js | block |
-| RE-PAT-03 | oxlint `import/no-relative-parent-imports`. Not available with ESLint: its version of the rule also rejects `@/` imports, so there it is a review item | checks/oxlint.config.ts | block (oxlint) |
+| CORE-FORMAT-01 | `prettier --check` on changed files | files/.prettierrc | block |
+| CORE-DONE-03 | `tsc --noEmit` with `noUnusedLocals`, `noUnusedParameters`, run on the root `tsconfig.json` (if it lists files) and on each project in its `references`, one command each (`SETUP.md`); never `tsc -b` (TS6310, `*.tsbuildinfo`); linter `no-unused-vars` | project `tsconfig*.json`; files/oxlint.config.ts or files/eslint.config.js | block |
+| RE-LAY-01, RE-LAY-02 | oxlint `no-restricted-imports` per folder (one override per feature and per domain folder, built from `src/features/` and `src/components/`); ESLint `import/no-restricted-paths` (same zones, on the resolved file) | files/oxlint.config.ts; files/eslint.config.js | block |
+| RE-PAT-03 | oxlint `import/no-relative-parent-imports`. Not available with ESLint: its version of the rule also rejects `@/` imports, so there it is a review item | files/oxlint.config.ts | block (oxlint) |
 
 Two linters, one per project (RE-CHO-06):
 - **oxlint** (default): works with TypeScript 7. Needs the Node `oxlint` package and Node 22.18+ or 24+ for the TypeScript config. `oxlint.config.ts` cannot sit next to a `.oxlintrc.json`: `init` shows the template's file and replaces it only with the user's OK (the shipped config already contains the template's rules).
 - **ESLint**: for projects that already use it. typescript-eslint does not support TypeScript 7 (it stops with "typescript-eslint does not support TS 7.0"), and `eslint-plugin-import` does not accept ESLint 10: the config works with ESLint 9 and TypeScript up to 6.0.
 
-Prettier and the linter do not overlap: with ESLint, `eslint-config-prettier` turns off the rules Prettier handles, and `eslint-plugin-prettier` is not used ([Prettier docs](https://prettier.io/docs/integrating-with-linters)). The build tool does not check types, so `tsc` is a separate gate. `checks/.prettierrc` holds Prettier's defaults; a new project's template may use another style (the Vite template uses `semi: false`, `singleQuote: true`), so `init` formats the whole project once, in its own commit, before the first task (CORE-FORMAT-02). A project's own Prettier config always wins.
+Prettier and the linter do not overlap: with ESLint, `eslint-config-prettier` turns off the rules Prettier handles, and `eslint-plugin-prettier` is not used ([Prettier docs](https://prettier.io/docs/integrating-with-linters)). The build tool does not check types, so `tsc` is a separate gate. `files/.prettierrc` holds Prettier's defaults; a new project's template may use another style (the Vite template uses `semi: false`, `singleQuote: true`), so `init` formats the whole project once, in its own commit, before the first task (CORE-FORMAT-02). A project's own Prettier config always wins.
 
 Dev dependencies for the checks: `prettier` and `typescript`, plus
 - oxlint: `oxlint`;

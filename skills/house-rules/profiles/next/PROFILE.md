@@ -6,7 +6,7 @@ source: published
 extends: null
 ---
 
-<!-- Detection, gate commands and installed config files are in profile.toml. -->
+<!-- Detection, gate commands and installed config files are in SETUP.md. -->
 
 # Next.js (App Router) + TypeScript
 
@@ -124,7 +124,7 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 
 - **NX-CHO-01** `review` — Styling: CSS Modules by default; SCSS or Tailwind when the project uses them. Each option is described in `## Styling`.
 - **NX-CHO-02** `review` — Client state: React only by default; a state library only if the project already has it. Server data is not copied into client state.
-- **NX-CHO-03** `review` — Tests: none by default (no `test` gate in `profile.toml`); if the project has a test runner, new code follows its existing tests.
+- **NX-CHO-03** `review` — Tests: none by default (no `test` gate in `SETUP.md`); if the project has a test runner, new code follows its existing tests.
 - **NX-CHO-04** `review` — Folder names: kebab-case by default.
 - **NX-CHO-05** `review` — File names: components named after their export (`UserCard.tsx`), other files kebab-case or as the project already does.
 - **NX-CHO-06** `review` — Data layer (ORM, fetch wrapper, auth library): the one the project has; none added unasked.
@@ -136,11 +136,11 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 ## Gates
 | Rules | Tool | Config | Mode |
 |---|---|---|---|
-| CORE-FORMAT-01 | `prettier --check` on changed files | checks/.prettierrc | block |
-| CORE-DONE-03 | ESLint `@typescript-eslint/no-unused-vars` (`eslint-config-next/typescript`); `tsc --noEmit` after `next typegen` | checks/eslint.config.mjs | block |
-| NX-PAT-01 | ESLint `eslint-config-next/core-web-vitals` (`@next/next/no-img-element`, `no-html-link-for-pages`, `no-head-element`…) | checks/eslint.config.mjs | block |
+| CORE-FORMAT-01 | `prettier --check` on changed files | files/.prettierrc | block |
+| CORE-DONE-03 | ESLint `@typescript-eslint/no-unused-vars` (`eslint-config-next/typescript`); `tsc --noEmit` after `next typegen` | files/eslint.config.mjs | block |
+| NX-PAT-01 | ESLint `eslint-config-next/core-web-vitals` (`@next/next/no-img-element`, `no-html-link-for-pages`, `no-head-element`…) | files/eslint.config.mjs | block |
 
-- `next lint` was removed in Next.js 16 ([ESLint](https://nextjs.org/docs/app/api-reference/config/eslint)): the gate runs ESLint directly. `checks/eslint.config.mjs` is the config `create-next-app` writes; a project's own config wins.
+- `next lint` was removed in Next.js 16 ([ESLint](https://nextjs.org/docs/app/api-reference/config/eslint)): the gate runs ESLint directly. `files/eslint.config.mjs` is the config `create-next-app` writes; a project's own config wins.
 - `eslint-config-next` sets `no-unused-vars`, `no-img-element` and `no-head-element` to `warn`; the gate command raises them to errors with `--rule`, so they block whatever the project's config says.
 - `core-web-vitals` includes `eslint-plugin-react-hooks`, which checks the enforced rules of the `react-core` add-on.
 - `next typegen` writes the route types (`PageProps`, `LayoutProps`, typed links) before `tsc` runs ([TypeScript](https://nextjs.org/docs/app/api-reference/config/typescript)).
