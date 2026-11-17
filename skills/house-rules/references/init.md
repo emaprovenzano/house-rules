@@ -1,0 +1,129 @@
+# init — setting up a project
+
+There is no setup program: you do every step below, following these files. The result is the same each time: the `.house-rules/` folder, a card in `CLAUDE.md` and / or `AGENTS.md`, and the profile's config files. Show the plan first, and write nothing before the user's OK.
+
+`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.3.0`.
+
+## Steps
+
+### 1. Find the parts
+A part is a folder with one stack and its own rules.
+1. Try the project root: the first profile whose `## Detect` (in its `SETUP.md`) holds. Profiles are tried in this order: your user profiles in `~/.house-rules/profiles/<id>/` (alphabetical), then the published ones (alphabetical). If one matches, the root is the only part.
+2. Otherwise look in the sub-folders, at most four levels deep (`backend/` is level 1, `apps/web/` level 2). Never enter hidden folders (names starting with `.`) or `node_modules`, `dist`, `build`, `target`, `out`, `coverage`, `venv`, `env`, `__pycache__`, `vendor`. A folder is a candidate when it holds one of `package.json`, `pyproject.toml`, `requirements.txt`, `pom.xml`, `build.gradle`, `build.gradle.kts`. For a candidate, try the profiles in the same order: if one matches, the folder is a part and you do not look inside it; if none matches, look inside it (a workspace root). List the parts outermost first, sorted by name.
+3. Show the evidence for each part, one line: `<path>/ -> <profile> (user|published): detect of <profile> holds; <N> file(s) import <module>`. `<module>` is the one named in the profile's `SETUP.md`. `<N>` = the number of source files in the part (`.py .ts .tsx .js .jsx .mjs .astro .java .kt`, outside the folders above) that import it. Count with, run from the part's folder (`<module>` with `.` written `\.`):
+   ```
+   grep -rlE --include='*.py' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' --include='*.astro' --include='*.java' --include='*.kt' --exclude-dir='.[!.]*' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build --exclude-dir=target --exclude-dir=out --exclude-dir=coverage --exclude-dir=venv --exclude-dir=env --exclude-dir=__pycache__ --exclude-dir=vendor -e "^[[:space:]]*(from|import)[[:space:]]+<module>\b" -e "from[[:space:]]+['\"]<module>(/[^'\"]*)?['\"]" -e "require\([[:space:]]*['\"]<module>['\"]" . | wc -l
+   ```
+4. A candidate whose dependencies match a profile but with `<N>` = 0 is not a part: name it and say `Skipped <path>/: its dependencies match <profile> but no source file imports <module>`, so the user can add it. The user can also name a folder and a profile themselves (`backend` is `fastapi`): then use them.
+5. No part at all: say "No profile matches this project", and ask the user for a profile, or to write one (`references/profile-contract.md`).
+
+Each part is set up on its own: its own `.house-rules/` and its own card.
+
+### 2. Choose profile, variant and add-ons for each part
+1. Profile: the one that matched in step 1, or the one the user named. A user profile wins over a published one.
+2. Variant: in the profile's `SETUP.md`, `## Variants`: the first whose condition holds in the part's folder. It replaces what its section says (dev tools command, commands, files to copy); the rest of the profile stays. No variant holds: the profile's own commands and files.
+3. Code root `{package}` / `{{PACKAGE}}`: `app` if the part has an `app/` folder; otherwise, if it has `src/`, the single sub-folder of `src/` that holds an `__init__.py` (written `src/<name>`), or `src` when there is not exactly one; otherwise `app`. Nothing is renamed.
+4. Add-ons, from the profile's `## Add-ons`: the always-included ones; then each listed one whose `## Detect` holds in the part (no condition = it holds). Then drop every add-on that yields to another one that applies (`css` yields to `scss` and `tailwind`).
+5. Dev tools command: the profile's (or variant's) command; if add-ons apply, append their tools after it, each tool once, in add-on order (a profile without a command starts from `npm install -D`). For example, `react` with `scss`: `npm install -D prettier typescript oxlint stylelint stylelint-config-recommended-scss`.
+6. Check commands: the rows of the profile's `## Checks` (the variant's lint commands if it has any), then each add-on's extra linter, with `{package}` replaced by the code root.
+
+### 3. Show the plan
+Before writing anything, show for each part one line per file, then the dev tools line. Verbs:
+- `write <path>`: the file does not exist, or is one of the files house-rules writes (they are rewritten each time).
+- `keep <path> (existing config wins)`: one of the `skip if exists` globs of the file's row matches a file of the part. Name that file. If it holds exactly what would be written, say `(already the house-rules version)`. A kept config does not enforce the profile's rules it does not cover: name them, from the profile's `## Gates` table. A kept Prettier config that lacks a plugin the profile or an add-on needs: add `Add to its plugins: <names>`.
+- `append <path> (<tables>)`: the row's `how` is `append missing tables` and the target lacks those tables. If it has them all: `keep <path> (tables already present)`.
+- `ASK replace <path>`: no `skip if exists` match, but a file in the row's `replaces` exists. Ask. With the user's OK: `remove <path> (replaced by <target>)` and `write <target>`. Without it: `skip`.
+- `skip <path>`: something you did not do because the user declined it.
+
+The files, in this order: `.house-rules/principles.md`, `.house-rules/profile.md`, `.house-rules/addons/<id>.md` for each add-on, `.house-rules/templates/<path>` for each file in the profile's `templates/`, `.house-rules/checklist.md`, `.house-rules/deviations.md` (`keep` if it exists, else `write`), the rows of `## Files to copy` (profile, then add-ons), then the card file(s).
+
+Then:
+- `Dev tools missing: <command>`, when something is missing. The tools are the words of the command after its first three words (`npm install -D`, `uv add --dev`), without options, each with a trailing `@<version>` removed; one is missing when its name does not appear in the text of the part's `package.json` (npm command) or `pyproject.toml` (other commands). For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
+- `Format the whole project once, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card).
+
+Example:
+```
+Profile: react (published, variant default, code root src) from <skill>/profiles/react
+  write  .house-rules/principles.md
+  write  .house-rules/profile.md
+  write  .house-rules/addons/react-core.md
+  write  .house-rules/checklist.md
+  write  .house-rules/deviations.md
+  keep   .prettierrc (existing config wins; house-rules `files/.prettierrc` not installed)
+  ASK replace .oxlintrc.json (replace with oxlint.config.ts?)
+  write  CLAUDE.md (house-rules card block)
+Dev tools missing: stylelint. Run: npm install -D prettier typescript oxlint stylelint
+Format the whole project once, in its own commit: npx prettier --write src
+```
+Wait for the user's OK. Also ask which agents use the project (step 5).
+
+### 4. Write the files
+For each part, in its folder:
+1. `.house-rules/principles.md`: a copy of `<skill>/references/principles.md`.
+2. `.house-rules/profile.md`: a copy of the profile's `PROFILE.md`.
+3. `.house-rules/addons/<id>.md`: a copy of each add-on's `ADDON.md`.
+4. `.house-rules/templates/<path>`: a copy of each file under the profile's `templates/`, at the same relative path.
+5. `.house-rules/checklist.md`: the text of `<skill>/references/review-checklist.md` without trailing blank lines; then a blank line, `## Profile`, a blank line, and the lines of the `## Review checklist` section of `PROFILE.md` (after its heading, up to the next `## ` heading or the end, without trailing blank lines); then, for each add-on in order, a blank line, `## Add-on <id>`, a blank line, and the lines of the `## Review checklist` section of its `ADDON.md` in the same way. The file ends with one newline.
+6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, `none`.
+7. The rows of `## Files to copy` of the profile, then of each add-on, following the columns:
+   - `copy`: write the file at `target` with the content of `source`, unless `skip if exists` matches (then `keep`) or `replaces` applies (`ASK replace`, above). Parent folders are created. A target with no `skip if exists` is written every time.
+   - `append missing tables`: for each TOML table header of the source (a line `[name]`), append the table, with its lines, to the end of the target (after a blank line) when the target has no `[name]` line; create the target if missing. Never change a table the target has.
+   - A source marked `(generated ...)`: the text the profile's `SETUP.md` tells you to write, appended as for `append missing tables` (its table is `[tool.importlinter]` for `fastapi`).
+   - `add plugins to existing config`: the Prettier config the project ends up with (the copied one, or the kept one) must list the plugins in `plugins`: the profile's first, then the add-ons', each once. When you copy, write the source as JSON with that `plugins` array; without plugins, copy it unchanged. A kept config is not edited: say which plugins to add.
+   - Two add-ons that copy the same target (`scss` and `tailwind`): write it once, from the add-on listed later in the profile.
+8. Maven (`spring`): `## Dev tools` of its `SETUP.md` says what to show; do not edit `pom.xml` unless the user asks.
+
+Never overwrite an existing config. Replace a file in `replaces` only with the user's OK. Existing files that house-rules wrote earlier (`principles.md`, `profile.md`, `checklist.md`, the add-on and template files) are rewritten; `deviations.md` and every config are not.
+
+### 5. Write the card
+Ask which agents the user works with: Claude Code reads `CLAUDE.md`; Codex and OpenCode read `AGENTS.md`. Default: both files. Write the same card block in each file, in each part.
+
+The block is these lines, in this order:
+1. `<!-- house-rules:start profile=<id> version=0.3.0 -->`, with the profile's id.
+2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
+   - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
+   - `{{PACKAGE}}` replaced by the code root;
+   - `{{CHECKS}}` replaced by `run these once before saying done, fix what they report, and if one cannot run say so to the user:` followed by a space and the commands of step 2.6 in backticks, in the order of `## Checks` (format fix, lint, typecheck, boundaries, add-on linters), separated by `; `, ending with a period. `{files}` is written `<changed files>`. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
+3. If the part has `graphify-out/graph.json`, after a blank line, this line as it is (its backticks are part of the text):
+   ```
+   Code graph: this project has `graphify-out/graph.json`. Before creating anything, run `graphify query "<what you need>"` to find existing pieces to reuse, then open the file to confirm (the graph can be out of date).
+   ```
+4. `<!-- house-rules:end -->`
+
+If the file already has a block (a line starting with `<!-- house-rules:start` and a later `<!-- house-rules:end -->`), replace only the lines from the first to the second, inclusive; the rest of the file is not touched. If the file has no block, append it after a blank line; if the file does not exist, create it with the block.
+
+### 6. A repository with several parts
+The repository root gets a card too, in `CLAUDE.md` and / or `AGENTS.md`, listing the parts and where each part's card is:
+```
+<!-- house-rules:start profile=workspace version=0.3.0 -->
+house-rules: this folder holds parts with their own code rules. Before changing files in a part, read its rules.
+- backend/ : backend/CLAUDE.md
+- frontend/ : frontend/CLAUDE.md
+<!-- house-rules:end -->
+```
+In `AGENTS.md` the rows name the part's `AGENTS.md`. A session started inside a part reads that part's own card. Replace the block if there is one, as in step 5.
+
+### 7. Dev tools
+Show the command from the plan. Run it, in the part's folder, only with the user's OK. If it fails, report the failure and the exact command to run by hand. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
+
+### 8. Existing code
+If the project already has source files, setting up is not enough. Before applying, compare the code with the profile's Map and Layers and propose a structural refactoring plan (what moves, what is renamed, what is split, in steps, each step behaviour-preserving and verified by the project's build and tests). Without that refactoring the skill does not apply to the project: say so. If the user declines, do not apply.
+
+### 9. Report
+What was written, what was kept and why (name the rules a kept config does not cover), what needs an answer, the next steps (install the dev tools, commit the formatting separately, then the setup), and the checks that could not run.
+
+Running the steps again on a project that was set up is safe: the house-rules files and the card are rewritten, `deviations.md` and every existing config are kept.
+
+The check commands are also the ones for pre-commit and CI (`references/checks.md`).
+
+## update — refreshing a project set up earlier
+Use it when the skill or the profile changed.
+1. Find the parts: the folders whose `CLAUDE.md` or `AGENTS.md` holds a `<!-- house-rules:start profile=<id> version=<x.y.z> -->` marker (the root, then up to four levels down, skipping the folders of step 1). The marker gives the profile and the version they were set up with. `profile=workspace` is a root card that points to parts.
+2. For each part, work out what the current version would write (steps 2, 4 and 5, with the profile and variant read from the marker and the part's present state) and compare it with what is in the part: the `.house-rules/*` files and the card block. Config files from `## Files to copy` are not compared: they belong to the project.
+3. Show the differences, one line per file:
+   - `update`: a file house-rules wrote that the new version changes;
+   - `edited`: a file that differs because someone changed it by hand (not because the skill changed). It is kept. Tell the user what differs; the usual fix is to move the change to `deviations.md`. To tell a hand edit from a skill change, read the diff: lines that the new skill version does not explain are hand edits; in a git repository, `git log -p -- <file>` shows who changed it after it was written;
+   - `remove`: an `addons/<id>.md` or `templates/` file the profile or the project no longer uses;
+   - the dev tools still missing, as in step 3.
+   Say if you cannot tell a hand edit from a skill change, and ask the user to check the diff.
+4. With the user's OK, write only the `update` and `remove` lines, and put the new version in the card marker. Tell the user to commit the update on its own.
