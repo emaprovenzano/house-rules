@@ -86,7 +86,11 @@ Every normative rule is one bullet:
 - `enforced`: a gate checks it, so it must appear in `## Gates`.
 - `review`: no tool decides it, so it must appear in `## Review checklist`.
 - Profiles with `source: analyzed`: every rule also carries `evidence:` (2 or 3 file paths where the convention is followed) and `confidence:` (`high`, `medium` or `low`).
-- A project's `deviations.md` changes or disables a profile rule by ID. It cannot touch `CORE-*` rules.
+- A project's `deviations.md` changes or disables a profile rule by ID. It cannot touch `CORE-*` rules. One line per deviation:
+  - a rule changed: `<RULE-ID>: <the rule as it is in this project>`, for example `AS-CHO-04: folder names camelCase`;
+  - a rule disabled: `<RULE-ID>: off (<reason>)`;
+  - a Map entry the project keeps elsewhere: `<kind>: <project folder> (profile: <profile folder>)`;
+  - a line taken from another profile by `init --like` (`references/init.md`, step 9) ends with `(from <profile id> <source rule ID>)`, or with `; from <profile id> <source rule ID>` inside the parentheses of a Map line.
 
 Example of an analyzed rule:
 ```

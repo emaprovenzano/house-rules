@@ -26,9 +26,10 @@ Each part is set up on its own: its own `.house-rules/` and its own card.
 4. Add-ons, from the profile's `## Add-ons`: the always-included ones; then each listed one whose `## Detect` holds in the part (no condition = it holds). Then drop every add-on that yields to another one that applies (`css` yields to `scss` and `tailwind`).
 5. Dev tools command: the profile's (or variant's) command; if add-ons apply, append their tools after it, each tool once, in add-on order (a profile without a command starts from `npm install -D`). For example, `react` with `scss`: `npm install -D prettier typescript oxlint stylelint stylelint-config-recommended-scss`.
 6. Check commands: the rows of the profile's `## Checks` (the variant's lint commands if it has any), then each add-on's extra linter, with `{package}` replaced by the code root.
+7. Your structure from another stack: if the user wrote `init --like <id>`, or the part takes a published profile and you have a user profile of another stack, follow step 9.
 
 ### 3. Show the plan
-Before showing it, read every file it depends on: the `SETUP.md` of the profile and of each add-on that applies, and the part's existing configs. The plan must be complete: no "not read yet", no tool left out. Before writing anything, show for each part one line per file, then the layout differences (step 8), then the dev tools line. Verbs:
+Before showing it, read every file it depends on: the `SETUP.md` of the profile and of each add-on that applies, and the part's existing configs. The plan must be complete: no "not read yet", no tool left out. Before writing anything, show for each part one line per file, then the layout differences (step 8), then the rules taken from another profile (step 9), then the dev tools line. Verbs:
 - `write <path>`: the file does not exist, or is one of the files house-rules writes (they are rewritten each time).
 - `keep <path> (existing config wins)`: one of the `skip if exists` globs of the file's row matches a file of the part. Name that file. If it holds exactly what would be written, say `(already the house-rules version)`. A kept config does not enforce the profile's rules it does not cover: name them, from the profile's `## Gates` table. A kept Prettier config that lacks a plugin the profile or an add-on needs: add `Add to its plugins: <names>`.
 - `append <path> (<tables>)`: the row's `how` is `append missing tables` and the target lacks those tables. If it has them all: `keep <path> (tables already present)`.
@@ -46,6 +47,7 @@ Then:
   For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
 - `ASK Biome`, when the part has `biome.json` or `biome.jsonc` and the profile copies a Prettier, oxlint or ESLint config: Biome already formats and lints these files, and two formatters on the same files undo each other. Ask the user: (a) keep Biome: skip the Prettier, oxlint and ESLint rows of `## Files to copy`, drop those tools from the dev tools command, and use `npx biome format --write {files}` as format fix and `npx biome lint {files}` as lint on the card (the typecheck stays); or (b) install the profile's tools anyway and remove Biome themselves. Write the answer in `deviations.md`.
 - `Format the whole project once, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card).
+- `ASK like <id>: take your naming and folder split from your profile <id>?`, as step 9 says.
 
 Example:
 ```
@@ -70,7 +72,7 @@ For each part, in its folder:
 3. `.house-rules/addons/<id>.md`: a copy of each add-on's `ADDON.md`.
 4. `.house-rules/templates/<path>`: a copy of each file under the profile's `templates/`, at the same relative path.
 5. `.house-rules/checklist.md`: the text of `<skill>/references/review-checklist.md` without trailing blank lines; then a blank line, `## Profile`, a blank line, and the lines of the `## Review checklist` section of `PROFILE.md` (after its heading, up to the next `## ` heading or the end, without trailing blank lines); then, for each add-on in order, a blank line, `## Add-on <id>`, a blank line, and the lines of the `## Review checklist` section of its `ADDON.md` in the same way. The file ends with one newline.
-6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, then the layout differences of step 8 (one line each) or `none`. If it exists, add the step 8 lines it does not have yet and keep the rest.
+6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, then the layout differences of step 8 and the rules taken in step 9 (one line each) or `none`. If it exists, add the step 8 and step 9 lines it does not have yet and keep the rest.
 7. The rows of `## Files to copy` of the profile, then of each add-on, following the columns:
    - `copy`: write the file at `target` with the content of `source`, unless `skip if exists` matches (then `keep`) or `replaces` applies (`ASK replace`, above). Parent folders are created. A target with no `skip if exists` is written every time.
    - `append missing tables`: for each TOML table header of the source (a line `[name]`), append the table, with its lines, to the end of the target (after a blank line) when the target has no `[name]` line; create the target if missing. Never change a table the target has.
@@ -89,7 +91,7 @@ The block is these lines, in this order:
 1. `<!-- house-rules:start profile=<id> version=0.1.0 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
-   - if step 8 found layout differences, the `This project: …` paragraph, after the add-on lines and just before `Checks:`;
+   - if step 8 found layout differences, or `deviations.md` holds lines taken by step 9 (now or in an earlier run), the `This project: …` paragraph, after the add-on lines and just before `Checks:`;
    - `{{PACKAGE}}` replaced by the code root;
    - `{{CHECKS}}` replaced by `run these once before saying done, fix what they report, and if one cannot run say so to the user:` followed by a space and the commands of step 2.6 in backticks, in the order of `## Checks` (format fix, lint, typecheck, boundaries, add-on linters), separated by `; `, ending with a period. `{files}` is written `<changed files>`. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
 3. If the part has `graphify-out/graph.json`, after a blank line, this line as it is (its backticks are part of the text):
@@ -122,7 +124,25 @@ A project that already has source files is set up all the same: never stop or wa
 4. Put them on the card too (step 5): a paragraph `This project: <kind> in <project folder>; <kind> in <project folder>.` so new code goes where the same kind of code already is, not into a second, parallel structure.
 5. After the report, offer a structural refactoring plan as an option (what moves, what is renamed, what is split, in steps, each behaviour-preserving and verified by the project's build and tests). Do it only if the user asks for it.
 
-### 9. Report
+### 9. Your structure from another stack (`--like`)
+A user who has a profile of their own for one stack (`react-scss-vite`) can take its naming and folder split into a project of a stack they have no profile for (`astro`). The published profile stays the base; only the rules below are taken, as deviations. Nothing else is merged, and no new profile is written.
+1. When:
+   - the user wrote `init --like <id>`: `<id>` is a folder in `~/.house-rules/profiles/`. If it does not exist, say so and list the ones that do;
+   - without `--like`: the part takes a published profile and `~/.house-rules/profiles/` holds profiles of other stacks. Add one plan line per such profile (at most three): `ASK like <id>: take your naming and folder split from your profile <id>?`. No answer, or no: nothing is taken.
+   A part that takes a user profile skips this step.
+2. Read `## Map`, `## Naming` and `## Choices` of both profiles: `<id>` (the source) and the part's profile (the target).
+3. Taken from the source, when the target has the same kind of thing: names of files, folders and components; how components are split (generic, domain, app shell); where shared types, enums, pure helpers and design tokens go; the styling option, if the target offers it in its own `## Choices`.
+4. Never taken: anything the target's framework reserves or its documentation prescribes, such as reserved folders, routing and route file names (in Astro the file name is the URL); state management; libraries and dependencies; the target's Layers, Protected paths, Gates and check commands. When a source rule contradicts a target rule that cites the framework's documentation, the target wins. Naming taken from the source applies to every file except the ones the framework names.
+5. Go through every rule of those three sections of the source, one by one:
+   - the target has the same kind and the rule is not in point 4: a taken line, in the format of `deviations.md` (`references/profile-contract.md`). It names the target rule it changes, or, for a Map entry, the target folder: `AS-CHO-04: folder names camelCase (from react-scss-vite RS-NAM-01)`, `generic component: src/components/ui/<componentName>/<ComponentName>.astro (profile: src/components/ui/; from react-scss-vite RS-MAP-02)`;
+   - otherwise a not-taken line with the reason: `RS-MAP-01 pages in src/pages/<pageName>/<PageName>Page.tsx (route file names belong to Astro, AS-NAM-02)`, `RS-CHO-02 Redux and contexts (state management is never taken)`.
+   The plan is complete only with both lists.
+6. In the plan, under the part, after the layout differences: `Taken from <id>:` and `Not taken from <id>:`, one line each.
+7. After the user's OK, the taken lines go in `.house-rules/deviations.md` (step 4.6) and in the card's `This project: …` paragraph (step 5), after the layout differences of step 8, each written as in `deviations.md` and separated by `; `, so every task sees them.
+
+Running `init` or `update` again keeps these lines: `deviations.md` is never rewritten, and the card's `This project: …` paragraph is written again from it.
+
+### 10. Report
 What was written, what was kept and why (name the rules a kept config does not cover), what needs an answer, the next steps (install the dev tools, commit the formatting separately, then the setup), and the checks that could not run.
 
 Running the steps again on a project that was set up is safe: the house-rules files and the card are rewritten, `deviations.md` and every existing config are kept.
