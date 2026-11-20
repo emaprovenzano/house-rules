@@ -2,6 +2,8 @@
 
 There is no setup program: you do every step below, following these files. The result is the same each time: the `.house-rules/` folder, a card in `CLAUDE.md` and / or `AGENTS.md`, and the profile's config files. Show the plan first, and write nothing before the user's OK.
 
+Write and edit files with your file tools (write, edit, apply patch), one file per call. Copying a file as it is may use `cp`. Never compose a file in the shell (`cat > file`, heredocs, `echo >`), and never run a command that waits on standard input: it can hang the session.
+
 `<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.1.0`.
 
 ## Steps
@@ -72,7 +74,7 @@ For each part, in its folder:
 3. `.house-rules/addons/<id>.md`: a copy of each add-on's `ADDON.md`.
 4. `.house-rules/templates/<path>`: a copy of each file under the profile's `templates/`, at the same relative path.
 5. `.house-rules/checklist.md`: the text of `<skill>/references/review-checklist.md` without trailing blank lines; then a blank line, `## Profile`, a blank line, and the lines of the `## Review checklist` section of `PROFILE.md` (after its heading, up to the next `## ` heading or the end, without trailing blank lines); then, for each add-on in order, a blank line, `## Add-on <id>`, a blank line, and the lines of the `## Review checklist` section of its `ADDON.md` in the same way. The file ends with one newline.
-6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, then the layout differences of step 8 and the rules taken in step 9 (one line each) or `none`. If it exists, add the step 8 and step 9 lines it does not have yet and keep the rest.
+6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, then, each group only when it has lines: `Existing layout differs from the profile:` with the lines of step 8, and `Taken from <id>:` with the lines of step 9, one line each, a blank line between groups. Only when both groups are empty, the single line `none`; never write `none` next to other lines. If the file exists, add the step 8 and step 9 lines it does not have yet under their group, remove a `none` line, and keep the rest.
 7. The rows of `## Files to copy` of the profile, then of each add-on, following the columns:
    - `copy`: write the file at `target` with the content of `source`, unless `skip if exists` matches (then `keep`) or `replaces` applies (`ASK replace`, above). Parent folders are created. A target with no `skip if exists` is written every time.
    - `append missing tables`: for each TOML table header of the source (a line `[name]`), append the table, with its lines, to the end of the target (after a blank line) when the target has no `[name]` line; create the target if missing. Never change a table the target has.
@@ -114,13 +116,13 @@ house-rules: this folder holds parts with their own code rules. Before changing 
 That block is for `CLAUDE.md`. In `AGENTS.md` each row names the part's `AGENTS.md` (`- backend/ : backend/AGENTS.md`); check both files before the report. A session started inside a part reads that part's own card. Replace the block if there is one, as in step 5.
 
 ### 7. Dev tools
-Show the command from the plan. Run it, in the part's folder, only with the user's OK. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
+Show the command from the plan. Run it, in the part's folder, only with the user's OK. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. After it ends, check again that each tool is installed, as in step 3, and say "installed" only for the ones that are; a command still running is not an install. Then run the card's format fix command on the config files you wrote in step 4 (the copies of `## Files to copy`), so they follow the project's formatter; this is not the one-time formatting. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
 
 ### 8. Existing code
 A project that already has source files is set up all the same: never stop or wait for a refactoring. The profile's Map and Layers apply to new code; existing code is not moved.
 1. Before writing the plan (step 3), compare the part's folders with the profile's Map (the "Where things go" table of `CARD.md`) and Layers. For each kind of thing the project already keeps somewhere else, note the pair, for example `routes/pages: src/routes/ (profile: src/app/routes/)`, `domain components: src/components/<Domain>/ (profile: src/components/<domain>/)`. Only folders that exist and hold code count; do not list what the project simply does not have yet.
 2. Show these pairs in the plan, under the part, as `Existing layout differs from the profile:`.
-3. Write them in `.house-rules/deviations.md` (replacing `none`), one line each: `<kind>: <project folder> (profile: <profile folder>)`.
+3. Write them in `.house-rules/deviations.md` (step 4.6), one line each: `<kind>: <project folder> (profile: <profile folder>)`.
 4. Put them on the card too (step 5): a paragraph `This project: <kind> in <project folder>; <kind> in <project folder>.` so new code goes where the same kind of code already is, not into a second, parallel structure.
 5. After the report, offer a structural refactoring plan as an option (what moves, what is renamed, what is split, in steps, each behaviour-preserving and verified by the project's build and tests). Do it only if the user asks for it.
 
@@ -136,7 +138,7 @@ A user who has a profile of their own for one stack (`react-scss-vite`) can take
 5. Go through every rule of those three sections of the source, one by one:
    - the target has the same kind and the rule is not in point 4: a taken line, in the format of `deviations.md` (`references/profile-contract.md`). It names the target rule it changes, or, for a Map entry, the target folder: `AS-CHO-04: folder names camelCase (from react-scss-vite RS-NAM-01)`, `generic component: src/components/ui/<componentName>/<ComponentName>.astro (profile: src/components/ui/; from react-scss-vite RS-MAP-02)`;
    - otherwise a not-taken line with the reason: `RS-MAP-01 pages in src/pages/<pageName>/<PageName>Page.tsx (route file names belong to Astro, AS-NAM-02)`, `RS-CHO-02 Redux and contexts (state management is never taken)`.
-   The plan is complete only with both lists.
+   The plan is complete only with both lists, and only when every rule ID of those three sections of the source is in exactly one of them. List the IDs first, then check that none is missing (naming rules are easy to skip: `RS-NAM-02` file names, taken except for the files the framework names).
 6. In the plan, under the part, after the layout differences: `Taken from <id>:` and `Not taken from <id>:`, one line each.
 7. After the user's OK, the taken lines go in `.house-rules/deviations.md` (step 4.6) and in the card's `This project: …` paragraph (step 5), after the layout differences of step 8, each written as in `deviations.md` and separated by `; `, so every task sees them.
 
