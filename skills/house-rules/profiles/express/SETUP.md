@@ -33,7 +33,7 @@ Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
 |---|---|---|
 | format check | `npx prettier --check {files}` | changed files |
 | lint fix | `npx oxlint --fix {files}` | changed files |
-| format all (once, in its own commit) | `npx prettier --write src` | whole project |
+| format all (once, in its own commit) | `npx prettier --write "src/**/*.ts"` | whole project |
 
 ## Notes
 - `oxlint --quiet` drops warnings, so only errors are shown. Without `-f agent` oxlint's default output still prints the rule's message.

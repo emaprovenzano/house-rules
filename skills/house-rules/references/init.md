@@ -48,7 +48,7 @@ Then:
   - A tool that is in `package.json` / `pyproject.toml` but not installed: say `Dev tools declared but not installed: run npm install` (or `uv sync`), and keep it in the missing list until it is installed. A part with no `node_modules` (npm) or no `.venv` (uv) at all always gets this line.
   For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
 - `ASK Biome`, when the part has `biome.json` or `biome.jsonc` and the profile copies a Prettier, oxlint or ESLint config: Biome already formats and lints these files, and two formatters on the same files undo each other. Ask the user: (a) keep Biome: skip the Prettier, oxlint and ESLint rows of `## Files to copy`, drop those tools from the dev tools command, and use `npx biome format --write {files}` as format fix and `npx biome lint {files}` as lint on the card (the typecheck stays); or (b) install the profile's tools anyway and remove Biome themselves. Write the answer in `deviations.md`.
-- `Format the whole project once, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card).
+- `Format the existing code once, after the install, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card). It is part of the plan, not a separate question: every later task then starts from formatted code, and the formatter only touches the lines the agent writes.
 - `ASK like <id>: take your naming and folder split from your profile <id>?`, as step 9 says.
 
 Example:
@@ -63,7 +63,7 @@ Profile: react (published, variant default, code root src) from <skill>/profiles
   ASK replace .oxlintrc.json (replace with oxlint.config.ts?)
   write  CLAUDE.md (house-rules card block)
 Dev tools missing: stylelint. Run: npm install -D prettier typescript oxlint stylelint
-Format the whole project once, in its own commit: npx prettier --write src
+Format the existing code once, after the install, in its own commit: npx prettier --write "src/**/*.{ts,tsx}"
 ```
 Wait for the user's OK. In the same message ask which agents use the project (step 5) and, when dev tools are missing, whether to install them now (step 7): the user answers all of it at once.
 
@@ -95,7 +95,7 @@ The block is these lines, in this order:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
    - if step 8 found layout differences, or `deviations.md` holds lines taken by step 9 (now or in an earlier run), the `This project: …` paragraph, after the add-on lines and just before `Checks:`;
    - `{{PACKAGE}}` replaced by the code root;
-   - `{{CHECKS}}` replaced by `run these once before saying done, fix what they report, and if one cannot run say so to the user:` followed by a space and the commands of step 2.6 in backticks, in the order of `## Checks` (format fix, lint, typecheck, boundaries, add-on linters), separated by `; `, ending with a period. `{files}` is written `<changed files>`. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
+   - `{{CHECKS}}` replaced by `run these once, after your last edit, fix what they report, and if one cannot run say so to the user:` followed by a space and the commands of step 2.6 in backticks except the format fix, in this order: lint, typecheck, boundaries, add-on linters, separated by `; `; then `Format last, after any fix:` and the format fix command in backticks, ending with a period. `{files}` is written `<changed files>` followed by the extensions of the step's `{files}` (`<changed .astro .ts .tsx files>`), so docs and content files are never formatted or linted. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
 3. If the part has `graphify-out/graph.json`, after a blank line, this line as it is (its backticks are part of the text):
    ```
    Code graph: this project has `graphify-out/graph.json`. Before creating anything, run `graphify query "<what you need>"` to find existing pieces to reuse, then open the file to confirm (the graph can be out of date).
@@ -116,7 +116,7 @@ house-rules: this folder holds parts with their own code rules. Before changing 
 That block is for `CLAUDE.md`. In `AGENTS.md` each row names the part's `AGENTS.md` (`- backend/ : backend/AGENTS.md`); check both files before the report. A session started inside a part reads that part's own card. Replace the block if there is one, as in step 5.
 
 ### 7. Dev tools
-Show the command from the plan. Run it, in the part's folder, only with the user's OK. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. After it ends, check again that each tool is installed, as in step 3, and say "installed" only for the ones that are; a command still running is not an install. Then run the card's format fix command on the config files you wrote in step 4 (the copies of `## Files to copy`), so they follow the project's formatter; this is not the one-time formatting. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). If the user wants the one-time formatting now, run the `format all` command after the files are written; it goes in its own commit.
+Show the command from the plan. Run it, in the part's folder, only with the user's OK. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. After it ends, check again that each tool is installed, as in step 3, and say "installed" only for the ones that are; a command still running is not an install. Then run the card's format fix command on the config files you wrote in step 4 (the copies of `## Files to copy`), so they follow the project's formatter; this is not the one-time formatting. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). Then run the `format all` command (code files only, never docs or content such as `.md`). Tell the user to commit what it changed on its own, before the setup commit. If the tools were not installed, say that the formatting is not done and that until it is, the formatter will rewrite whole files in later tasks.
 
 ### 8. Existing code
 A project that already has source files is set up all the same: never stop or wait for a refactoring. The profile's Map and Layers apply to new code; existing code is not moved.

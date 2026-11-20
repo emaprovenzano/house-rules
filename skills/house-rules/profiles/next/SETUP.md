@@ -36,7 +36,7 @@ Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
 |---|---|---|
 | format check | `npx prettier --check {files}` | changed files |
 | lint fix | `npx eslint --fix {files}` | changed files |
-| format all (once, in its own commit) | `npx prettier --write src` | whole project |
+| format all (once, in its own commit) | `npx prettier --write "src/**/*.{ts,tsx}"` | whole project |
 
 Add-on linters (stylelint) follow the add-ons' own `SETUP.md`.
 

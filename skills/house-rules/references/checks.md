@@ -6,7 +6,7 @@ The commands in a profile's `SETUP.md` (`## Checks`) are plain tool commands. Th
 | Where | Format | Lint | Typecheck | Boundaries |
 |---|---|---|---|---|
 | Pre-commit | the check command (`format check`, second table of `## Checks`) on the staged files | the `lint` command on the staged files | the `typecheck` command, whole project | the `boundaries` command, whole project |
-| CI | the `format check` command on the whole project: the folder the profile's `format all` command names instead of `{files}` (`npx prettier --check src`, `uv run ruff format --check <package>`); Maven: `spotless:check` without `-DspotlessFiles` | the `lint` command on the whole project | the same | the same |
+| CI | the `format check` command on the whole project: the folder the profile's `format all` command names instead of `{files}` (`npx prettier --check "src/**/*.{ts,tsx}"`, `uv run ruff format --check <package>`); Maven: `spotless:check` without `-DspotlessFiles` | the `lint` command on the whole project | the same | the same |
 
 - `{files}` = the staged files, with the extensions of `## Checks`.
 - Run the `format check` form (`prettier --check`, `ruff format --check`, `spotless:check`), not the fix form: a hook that changes files while committing surprises people.
