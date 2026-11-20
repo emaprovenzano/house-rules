@@ -4,6 +4,8 @@
  */
 export default {
   extends: ['stylelint-config-recommended-scss'],
+  // .astro, .vue, .svelte: their <style> blocks are read through postcss-html, installed by the profiles that need it (loaded only for these files).
+  overrides: [{ files: ['**/*.astro', '**/*.vue', '**/*.svelte'], customSyntax: 'postcss-html' }],
   rules: {
     'selector-pseudo-class-no-unknown': [true, { ignorePseudoClasses: ['global', 'local', 'export'] }],
     'declaration-no-important': true,

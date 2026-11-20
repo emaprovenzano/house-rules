@@ -12,7 +12,7 @@ Evidence for a part: the condition above, and how many source files import `astr
 - Included when their own detect holds: `react-core` (only when the project has React islands), `css`, `scss`, `tailwind`.
 
 ## Dev tools
-`npm install -D prettier prettier-plugin-astro eslint @eslint/js typescript-eslint eslint-plugin-astro @astrojs/check typescript`. The add-ons' tools are appended to the command (`references/init.md`).
+`npm install -D prettier prettier-plugin-astro eslint @eslint/js typescript-eslint eslint-plugin-astro @astrojs/check typescript`. The add-ons' tools are appended to the command (`references/init.md`). With the `css` or `scss` add-on, also append `postcss-html`: stylelint reads the `<style>` blocks of `.astro` files through it.
 
 ## Files to copy
 | source | target | skip if exists | replaces (ask first) | how |
@@ -39,7 +39,10 @@ Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
 | lint fix | `npx eslint --fix {files}` | changed files |
 | format all (once, in its own commit) | `npx prettier --write src` | whole project |
 
-Add-on linters (stylelint) follow the add-ons' own `SETUP.md`.
+Add-on linters (stylelint) follow the add-ons' own `SETUP.md`. With `css` or `scss`, their `{files}` also take the changed `.astro` files, since component styles live in `<style>` blocks there.
+
+## Templates
+With the `scss` add-on, the template `src/layouts/BaseLayout.astro` imports `../styles/global.scss` instead of `../styles/global.css`: change that one line when copying it.
 
 ## Notes
 - oxlint does not read `.astro` files: ESLint with `eslint-plugin-astro` lints `.astro`, `.ts` and `.tsx`.

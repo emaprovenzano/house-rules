@@ -12,7 +12,7 @@ Where things go:
 | Images | `src/assets/`, shown with `<Image>` / `<Picture>`; `public/` only for files served as they are |
 | Site name, URL, navigation | `src/lib/site.ts` |
 
-Imports: `lib/` → components → layouts → pages. From a parent folder import with `@/`. Never import an `.astro` file in a framework component.
+Imports: `lib/` → components → layouts → pages. From a parent folder, import with `@/` when `tsconfig.json` has that alias; otherwise relative paths. Never import an `.astro` file in a framework component.
 
 Before writing:
 - Look in `src/components/` and `src/lib/` for something to reuse; start new files from `.house-rules/templates/`.

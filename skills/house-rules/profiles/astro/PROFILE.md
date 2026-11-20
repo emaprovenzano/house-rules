@@ -43,7 +43,7 @@ src/
 | Favicon, robots.txt, files with a fixed URL | `public/` |
 | Site name, URL, navigation, social links | `src/lib/site.ts` |
 | Design tokens, global styles | `src/styles/` |
-| Import from a parent folder | through the `@/` alias (`@/` = `src/`, set in `tsconfig.json` `paths`, [docs](https://docs.astro.build/en/guides/typescript/)) |
+| Import from a parent folder | through the `@/` alias when the project has it (`@/` = `src/`, set in `tsconfig.json` `paths`, [docs](https://docs.astro.build/en/guides/typescript/)); otherwise relative paths. Setup does not add the alias. SCSS `@use` always takes relative paths (the alias does not reach Sass) |
 
 - **AS-MAP-01** `review` — Routes live only in `src/pages/`. A page composes a layout and sections; long markup and styles go in components.
 - **AS-MAP-02** `review` — Every component lives in `src/components/`: generic in `ui/`, page blocks in `sections/`, interactive framework components in `islands/`.

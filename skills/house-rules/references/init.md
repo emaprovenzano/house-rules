@@ -72,7 +72,7 @@ For each part, in its folder:
 1. `.house-rules/principles.md`: a copy of `<skill>/references/principles.md`.
 2. `.house-rules/profile.md`: a copy of the profile's `PROFILE.md`.
 3. `.house-rules/addons/<id>.md`: a copy of each add-on's `ADDON.md`.
-4. `.house-rules/templates/<path>`: a copy of each file under the profile's `templates/`, at the same relative path.
+4. `.house-rules/templates/<path>`: a copy of each file under the profile's `templates/`, at the same relative path, with only the line changes the profile's `SETUP.md` lists under `## Templates` for the add-ons that apply.
 5. `.house-rules/checklist.md`: the text of `<skill>/references/review-checklist.md` without trailing blank lines; then a blank line, `## Profile`, a blank line, and the lines of the `## Review checklist` section of `PROFILE.md` (after its heading, up to the next `## ` heading or the end, without trailing blank lines); then, for each add-on in order, a blank line, `## Add-on <id>`, a blank line, and the lines of the `## Review checklist` section of its `ADDON.md` in the same way. The file ends with one newline.
 6. `.house-rules/deviations.md`, only if it does not exist: `# Deviations`, a blank line, then, each group only when it has lines: `Existing layout differs from the profile:` with the lines of step 8, and `Taken from <id>:` with the lines of step 9, one line each, a blank line between groups. Only when both groups are empty, the single line `none`; never write `none` next to other lines. If the file exists, add the step 8 and step 9 lines it does not have yet under their group, remove a `none` line, and keep the rest.
 7. The rows of `## Files to copy` of the profile, then of each add-on, following the columns:
