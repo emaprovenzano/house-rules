@@ -23,7 +23,7 @@ Before writing:
 While writing:
 - Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands.
 - `.astro` components by default; a framework island only for UI that changes in the browser, with `client:visible` or `client:idle` before `client:load`.
-- Styles scoped in the component's `<style>`; global CSS only in `src/styles/`. Conditional classes with `class:list`.
+- Styles scoped in the component's `<style>`; global CSS only in `src/styles/`. An `<Image>`, `<Picture>` or imported SVG in the template takes the component's scoped styles: give it a class, never `:global()`. Conditional classes with `class:list`.
 - Every image has `alt`; one `<h1>` per page. Every page passes `title` and `description` to the layout.
 - Props typed with `interface Props`.
 

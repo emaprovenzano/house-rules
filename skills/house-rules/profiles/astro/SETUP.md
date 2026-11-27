@@ -23,7 +23,7 @@ Evidence for a part: the condition above, and how many source files import `astr
 `add plugins to existing config`: the `plugins` list of the Prettier config the project ends up with (the copied one, or the one that was kept) must hold `prettier-plugin-astro` (`.astro` files need the Astro parser). The Tailwind add-on appends its own plugin after this one.
 
 ## Checks
-`{files}` = the changed files whose extension is `.astro`, `.ts` or `.tsx`. `{package}` is not used.
+`{files}` = the changed files whose extension is `.astro`, `.ts`, `.tsx`, `.js` or `.mjs` (so `astro.config.mjs` and the tool configs are linted and formatted too). `{package}` is not used.
 
 | step | command | scope |
 |---|---|---|
@@ -37,7 +37,7 @@ Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
 |---|---|---|
 | format check | `npx prettier --check {files}` | changed files |
 | lint fix | `npx eslint --fix {files}` | changed files |
-| format all (once, in its own commit) | `npx prettier --write "src/**/*.{astro,ts,tsx}"` | whole project |
+| format all (once, in its own commit) | `npx prettier --write "src/**/*.{astro,ts,tsx,js,mjs}" "*.{js,mjs,ts}"` | whole project |
 
 Add-on linters (stylelint) follow the add-ons' own `SETUP.md`. With `css` or `scss`, their `{files}` also take the changed `.astro` files, since component styles live in `<style>` blocks there.
 
@@ -45,5 +45,5 @@ Add-on linters (stylelint) follow the add-ons' own `SETUP.md`. With `css` or `sc
 With the `scss` add-on, the template `src/layouts/BaseLayout.astro` imports `../styles/global.scss` instead of `../styles/global.css`: change that one line when copying it.
 
 ## Notes
-- oxlint does not read `.astro` files: ESLint with `eslint-plugin-astro` lints `.astro`, `.ts` and `.tsx`.
+- oxlint does not read `.astro` files: ESLint with `eslint-plugin-astro` lints `.astro`, `.ts`, `.tsx`, `.js` and `.mjs`. The config files at the project root run in Node: `eslint.config.js` declares the Node globals they use (`process`, `console`, `URL`) for them, without a new dependency.
 - `astro check` type-checks the `.astro` and `.ts` files of the TypeScript project; `--minimumSeverity error` makes only errors count.

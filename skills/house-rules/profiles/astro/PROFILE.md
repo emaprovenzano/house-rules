@@ -74,7 +74,7 @@ Imports go one way: `lib/` and `content` → components → layouts → pages.
 - **AS-LAY-04** `review` — `<head>` metadata (title, description, canonical URL, Open Graph) is set in one place, the base layout, from its props; every page passes its title and description.
 
 ## Patterns
-- **AS-PAT-01** `review` — Styles are scoped in the component's `<style>`; global CSS only in `src/styles/`, imported once by the base layout; `is:global` or `:global()` only for markup the component does not render (Markdown output). The docs: "Scoped styles should be used as often as possible" ([styling](https://docs.astro.build/en/guides/styling/)).
+- **AS-PAT-01** `review` — Styles are scoped in the component's `<style>`; global CSS only in `src/styles/`, imported once by the base layout; `is:global` or `:global()` only for markup the component does not render (Markdown output); an `<Image>`, `<Picture>` or imported SVG written in the template gets the scope, so it is styled with a class (`<Image class="photo" …>`). The docs: "Scoped styles should be used as often as possible" ([styling](https://docs.astro.build/en/guides/styling/)).
 - **AS-PAT-02** `review` — Conditional classes use `class:list`, not string concatenation.
 - **AS-PAT-03** `review` — Every image has `alt` (`alt=""` when decorative); a page has one `<h1>` and sections use `<h2>` and below in order.
 - **AS-PAT-04** `review` — Props of every component are typed with an `interface Props` in the frontmatter.
