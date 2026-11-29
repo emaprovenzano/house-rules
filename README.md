@@ -6,7 +6,7 @@
 
 Look at what exists before writing · reuse instead of rewriting · put each thing where the project's map says · leave formatting and linting to the project's own tools.
 
-![version](https://img.shields.io/badge/version-0.1.0-blue)
+![version](https://img.shields.io/badge/version-0.2.0-blue)
 ![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 
@@ -29,6 +29,12 @@ Then, in a project, ask the agent:
 
 It shows the plan and asks before writing anything. Use `-a claude-code` (or `codex`, `opencode`) to pick the agents; from a local clone, `npx skills add <path to this folder>`.
 
+## One global rule (recommended)
+Ask the agent once per machine:
+> /house-rules global
+
+It adds a short rule to each agent's global instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`; OpenCode reads the Claude file), between markers, after showing you the plan. Without it, an agent started in a folder above the repository may never see the card: in our test Codex found it only by chance. `/house-rules global --remove` takes it out.
+
 ## Agents
 Tested on a FastAPI backend plus a React frontend (the official full-stack template), each prompt in a new session: Claude Code with Haiku, Codex, OpenCode with DeepSeek flash.
 
@@ -40,7 +46,7 @@ Tested on a FastAPI backend plus a React frontend (the official full-stack templ
 | Updates every caller when a function changes | ✅ | ✅ | ✅ |
 | `init` done by the agent (plan, questions, files, card) | ✅ | not tested yet | not tested yet |
 
-Any agent that reads `CLAUDE.md` or `AGENTS.md` gets the card; the skill itself is needed only for `init`, `update`, `analyze` and reviews.
+Agents read the card of the folder they start in; OpenCode also loads it when it opens a file in a part, Codex does not. The global rule covers both cases. The skill itself is needed only for `init`, `update`, `analyze`, `global` and reviews.
 
 ## Use
 | Mode | What it does |

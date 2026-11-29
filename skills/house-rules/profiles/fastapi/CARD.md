@@ -20,7 +20,7 @@ Before writing:
 - Before changing what a function takes, returns or does, find its callers, tests and fixtures and update them in the same task. Fix a bug once, at its cause.
 
 While writing:
-- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands.
+- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands. Never open `.env` or other files with secrets, not even with grep: the variable names are in `.env.example` or the settings code.
 - Every endpoint declares its response type. `async def` only if everything it awaits is non-blocking.
 - A changed schema means the frontend types change in the same task.
 

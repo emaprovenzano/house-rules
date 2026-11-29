@@ -18,7 +18,7 @@ Before writing:
 - Before changing what a function takes, returns or does, find its callers, tests and fixtures and update them in the same task. Fix a bug once, at its cause.
 
 While writing:
-- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands.
+- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands. Never open `.env` or other files with secrets, not even with grep: the variable names are in `.env.example` or the settings code.
 - After changing the router, `main.tsx` or `App.tsx`, run the end-to-end tests or open the app: unit tests do not use the real router.
 - State starts local; compute what can be derived instead of storing it. No `fetch` in components: use the feature's `api/`.
 - One component per file, named after it. No barrel `index.ts` files.

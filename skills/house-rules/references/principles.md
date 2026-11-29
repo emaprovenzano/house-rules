@@ -56,6 +56,7 @@ There is no limit on file or function length. Short files are the result of the 
 - **CORE-ERR-01** `review` — Errors go through the project's error path (handler, envelope, exception type). No ad hoc error formats.
 - **CORE-ERR-02** `review` — No silent catch: an error is handled, rethrown or reported, never swallowed. A profile may also enforce it with a linter rule.
 - **CORE-ERR-03** `review` — Inputs from outside (request bodies, query params, files, environment) are validated at the boundary.
+- **CORE-ERR-04** `review` — Secrets stay out of the context: never read `.env*` or credential files; learn the variable names from `.env.example` or the code that loads them.
 
 ## Changing existing code
 - **CORE-CHANGE-01** `review` — Touch only what the task needs; every changed line traces back to the request. Match the style already there.

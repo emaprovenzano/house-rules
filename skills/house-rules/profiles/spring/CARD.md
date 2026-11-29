@@ -19,7 +19,7 @@ Before writing:
 - Before changing what a function takes, returns or does, find its callers, tests and fixtures and update them in the same task. Fix a bug once, at its cause.
 
 While writing:
-- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands.
+- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands. Never open `.env` or other files with secrets, not even with grep: the variable names are in `.env.example` or the settings code.
 - Errors: throw an exception from `shared/`; the `@RestControllerAdvice` answers with `ProblemDetail`. No `try/catch` in controllers to build error responses.
 - Constructor injection into `final` fields; no Lombok unless the project already uses it.
 - A changed request or response record means the frontend types change in the same task.

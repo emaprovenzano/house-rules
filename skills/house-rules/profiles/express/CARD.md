@@ -19,7 +19,7 @@ Before writing:
 - Before changing what a function takes, returns or does, find its callers, tests and fixtures and update them in the same task. Fix a bug once, at its cause.
 
 While writing:
-- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands.
+- Touch only what the task needs. Read, create and edit files with the file tools, not with shell commands. Never open `.env` or other files with secrets, not even with grep: the variable names are in `.env.example` or the settings code.
 - Errors: throw an `AppError` subclass from `core/errors.ts`; never answer errors from a controller, never wrap handlers or `try/catch` just to call `next` (Express 5).
 - Imports end in `.ts`; `import type` for types; no `enum` or parameter properties (Node runs the files as they are).
 - A changed schema means the frontend types change in the same task.
