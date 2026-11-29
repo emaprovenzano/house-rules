@@ -19,7 +19,7 @@ There is no house-rules program: every step is done by you, following these file
 | `apply` | Every coding task: before creating anything, while writing, before saying done. This is the default. | `references/apply.md` |
 | `analyze <path>` | The user asks to learn their own conventions from a repo they wrote. Read-only on that repo. | `references/analyze.md` |
 | `init` | Setting up a project: new (write the rules and the check commands) or existing (record where its layout differs from the profile; refactoring only on request). `init --like <user-profile>` also takes your naming and folder split from a profile of another stack. | `references/init.md` |
-| `update` | Refreshing the house-rules files of a project set up earlier, after the skill or the profile changed. | `references/init.md` (update section) |
+| `update` | Refreshing the house-rules files of a project set up earlier, after the skill or the profile changed. `update --all <folder>` does it for every project under a folder, one at a time. | `references/init.md` (update section) |
 | `global` | Once per machine, on request: writes the rule that makes agents read a project's card, in each agent's global instruction file. | `references/global.md` |
 
 ## First run

@@ -6,7 +6,7 @@
 
 Look at what exists before writing · reuse instead of rewriting · put each thing where the project's map says · leave formatting and linting to the project's own tools.
 
-![version](https://img.shields.io/badge/version-0.2.0-blue)
+![version](https://img.shields.io/badge/version-0.2.1-blue)
 ![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 
@@ -53,7 +53,7 @@ Agents read the card of the folder they start in; OpenCode also loads it when it
 |---|---|
 | `init` | Sets up a project. The agent finds the stack (in each part of a repository with several stacks), shows the plan with the evidence, asks what it needs (agents, tools to install, a conflicting formatter such as Biome), and writes only after you confirm. On a project with existing code it records where the layout differs from the profile, so new code follows the existing layout; a refactoring plan is only offered. `init --like <your profile>` takes your naming and folder split from a profile of yours for another stack (your React layout in a first Astro project); what the framework owns, such as routing and reserved folders, stays as its profile says. |
 | `apply` | The default for every coding task: find what exists, reuse or extend it, create only what is missing, in the place the Map gives; run the card's checks before saying done. |
-| `update` | After the skill or your profile changed: the agent compares what it would write with what is in the project, shows the differences, keeps files you edited by hand, and writes only after you confirm. |
+| `update` | After the skill or your profile changed: the agent compares what it would write with what is in the project, shows the differences, keeps files you edited by hand, and writes only after you confirm. `update --all <folder>` lists every project set up under a folder (version, branch, uncommitted changes) and updates them one at a time, each with its own OK. |
 | `analyze <path>` | Reads a repo you wrote and turns your conventions into a profile of your own, saved in `~/.house-rules/profiles/<id>/` after you confirm it. It reads code, so it costs tokens. |
 
 ## What `init` writes in a project
