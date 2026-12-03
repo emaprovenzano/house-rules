@@ -4,9 +4,11 @@
 
 **Make coding agents write code the way your project expects.**
 
+*From one developer to another: vibe-code all you want, just keep it readable.*
+
 Look at what exists before writing · reuse instead of rewriting · put each thing where the project's map says · leave formatting and linting to the project's own tools.
 
-![version](https://img.shields.io/badge/version-0.2.1-blue)
+![version](https://img.shields.io/badge/version-0.2.2-blue)
 ![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 
@@ -15,6 +17,8 @@ Look at what exists before writing · reuse instead of rewriting · put each thi
 <img alt="OpenCode" src="https://img.shields.io/badge/OpenCode-supported-6B7280?style=for-the-badge&logo=opencode&logoColor=white&labelColor=1a1a1a" height="28">
 
 </div>
+
+> **Early development (0.2.x).** It works on the projects we tested, but rules and file formats can still change between versions; `update` brings a project up to date. Bug reports and feedback are welcome in the issues.
 
 It is a method, not a set of tastes. SCSS or Tailwind, tests or not, Redux or not: those come from the project or from your own profile.
 
@@ -74,7 +78,7 @@ Files are copied into the project so the rules work for anyone who clones it, in
 | `express` | Express + TypeScript | Prettier | oxlint | tsc | checked (oxlint) |
 | `spring` | Spring Boot + Maven | Spotless | Checkstyle | `mvn compile` | checked (Checkstyle, Modulith) |
 
-"Checked" means a tool reports a wrong import; "review" means it is an item of the review checklist. `react` and `fastapi` were tested live; the others were ported from the same rules but not run on a real project yet.
+"Checked" means a tool reports a wrong import; "review" means it is an item of the review checklist. `react`, `fastapi` and `astro` were tested live; `next`, `express` and `spring` were ported from the same rules but not run on a real project yet.
 
 **Add-ons**, applied when the project uses them: `css`, `scss`, `tailwind` (stylelint, Tailwind class order) and `react-core` (components, hooks and state, shared by `react`, `next` and React islands in `astro`).
 
@@ -87,7 +91,7 @@ Profiles in `~/.house-rules/profiles/<id>/`, in the same format, take precedence
 - **Nothing forces the checks.** The agent runs them because the card says so; in the tests above every agent did, every time. Pre-commit and CI are the backstop: `skills/house-rules/references/checks.md` shows how to run the same commands there.
 - `init` and `update` are done by the agent, so two runs can differ in wording; the card text itself is copied word for word from the profile.
 - The checks need the project's tools installed. `init` lists the missing ones and installs them only with your OK; a check that cannot run is reported, never counted as passed.
-- Some agents (Codex, OpenCode) load the skill on most prompts even when the card is enough: it works, at the cost of extra tokens.
+- An agent may load the whole skill on a task where the card is enough: it works, at the cost of extra tokens.
 - **A stack without a profile** gets the principles and `analyze`, with no checks.
 - Rules shape what the agent writes; they do not guarantee it.
 

@@ -4,7 +4,7 @@ There is no setup program: you do every step below, following these files. The r
 
 Write and edit files with your file tools (write, edit, apply patch), one file per call. Copying a file as it is may use `cp`. Never compose a file in the shell (`cat > file`, heredocs, `echo >`, `cat >>`, `sed -i`, a script that writes it), and never run a command that waits on standard input: it can hang the session. A file built from pieces of other files (`checklist.md`, a template with a changed line, the card): read the pieces, then write the whole file with one write call. To add the card to an existing `CLAUDE.md` / `AGENTS.md`, edit that file: the card goes after its last line.
 
-`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.1`.
+`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.2`.
 
 ## Steps
 
@@ -90,10 +90,10 @@ Never overwrite an existing config. Replace a file in `replaces` only with the u
 Ask which agents the user works with: Claude Code reads `CLAUDE.md`; Codex and OpenCode read `AGENTS.md`. Default: both files. Write the same card block in each file, in each part.
 
 The block is these lines, in this order:
-1. `<!-- house-rules:start profile=<id> version=0.2.1 -->`, with the profile's id.
+1. `<!-- house-rules:start profile=<id> version=0.2.2 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
-   - if step 8 found layout differences, or `deviations.md` holds lines taken by step 9 (now or in an earlier run), the `This project:` list (steps 8.4 and 9.7) as one paragraph, after the add-on lines and just before `Checks:`;
+   - if `deviations.md` holds any line (layout differences of step 8, lines taken by step 9, choices the user made, now or in an earlier run), the `This project:` list (steps 8.4 and 9.7) as one paragraph, after the add-on lines and just before `Checks:`. Every line other than a step 8 layout pair is `- ` followed by the `deviations.md` line copied word for word: never reworded, shortened or merged;
    - `{{PACKAGE}}` replaced by the code root;
    - `{{CHECKS}}` replaced by `run this as one shell command, once, after your last edit; if it reports something, fix it and run the whole command again; if a check cannot run, say so to the user:` followed by a space and one command in backticks: the commands of step 2.6 in this order: lint, typecheck, boundaries, add-on linters, then the format fix last, joined with ` ; ` so every check runs even when one fails; ending with a period. `{files}` is written `<changed files>` followed by the extensions of the step's `{files}` (`<changed .astro .ts .tsx .js .mjs files>`), so docs and content files are never formatted or linted. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
 3. If the part has `graphify-out/graph.json`, after a blank line, this line as it is (its backticks are part of the text):
@@ -107,7 +107,7 @@ If the file already has a block (a line starting with `<!-- house-rules:start` a
 ### 6. A repository with several parts
 The repository root gets a card too, in `CLAUDE.md` and / or `AGENTS.md`, listing the parts and where each part's card is:
 ```
-<!-- house-rules:start profile=workspace version=0.2.1 -->
+<!-- house-rules:start profile=workspace version=0.2.2 -->
 house-rules: this folder holds parts with their own code rules. Before changing files in a part, read its rules.
 - backend/ : backend/CLAUDE.md
 - frontend/ : frontend/CLAUDE.md
@@ -124,7 +124,7 @@ A project that already has source files is set up all the same: never stop or wa
 2. Show these pairs in the plan, under the part, as `Existing layout differs from the profile:`.
 3. Write them in `.house-rules/deviations.md` (step 4.6), one line each: `<kind>: <project folder> (profile: <profile folder>)`.
 4. Put them on the card too (step 5): a line `This project:` followed by one line per pair, `- <kind>: <project folder>`, so new code goes where the same kind of code already is, not into a second, parallel structure.
-5. After the report, offer a structural refactoring plan as an option (what moves, what is renamed, what is split, in steps, each behaviour-preserving and verified by the project's build and tests). Do it only if the user asks for it.
+5. The report (step 10) ends with the offer of a structural refactoring plan, as a question (what moves, what is renamed, what is split, in steps, each behaviour-preserving and verified by the project's build and tests). Write the plan only if the user says yes.
 
 ### 9. Your structure from another stack (`--like`)
 A user who has a profile of their own for one stack (`react-scss-vite`) can take its naming and folder split into a project of a stack they have no profile for (`astro`). The published profile stays the base; only the rules below are taken, as deviations. Nothing else is merged, and no new profile is written.
@@ -148,7 +148,9 @@ Running `init` or `update` again keeps these lines: `deviations.md` is never rew
 ### 10. Report
 What was written, what was kept and why (name the rules a kept config does not cover), what needs an answer, the next steps (install the dev tools, commit the formatting separately, then the setup), and the checks that could not run.
 
-If no agent's global file holds the `house-rules:global` marker (`references/global.md`), add one line to the report: "Run `/house-rules global` once on this machine, so agents read this card even from a parent folder." If the marker is there with an older version, say "`/house-rules global` has an update". The same line ends the `update` report.
+If step 8 found layout differences, the report ends with the question of step 8.5; do not skip it.
+
+Read the global files of `references/global.md` step 1 (search them for `house-rules:global:start`; do not assume). If none holds the marker, add one line to the report: "Run `/house-rules global` once on this machine, so agents read this card even from a parent folder." If the marker is there with an older version, say "`/house-rules global` has an update". The same line ends the `update` report.
 
 Running the steps again on a project that was set up is safe: the house-rules files and the card are rewritten, `deviations.md` and every existing config are kept.
 
