@@ -87,18 +87,25 @@ Imports go one way: shared → features → domain components → app.
 - **NX-PAT-03** `review` — A segment whose data is slow or can fail has its own `loading.tsx` or `error.tsx`.
 - **NX-PAT-04** `review` — Props of pages and layouts use the generated `PageProps<'/route'>` and `LayoutProps<'/route'>` helpers.
 
-Page reading data on the server and rendering a client island:
+Page reading data on the server and passing plain data to components:
 ```tsx
 // src/app/products/page.tsx
 import { getProducts } from "@/features/products/queries";
-import { ProductsTable } from "@/components/products/ProductsTable";
-import { AddToCart } from "@/components/cart/AddToCart";
+import { ProductCard } from "@/components/products/ProductCard";
 
 export const metadata = { title: "Products" };
 
 export default async function ProductsPage() {
   const products = await getProducts();
-  return <ProductsTable rows={products} renderAction={(p) => <AddToCart id={p.id} />} />;
+  return (
+    <ul>
+      {products.map((product) => (
+        <li key={product.id}>
+          <ProductCard product={product} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 ```
 
@@ -141,11 +148,11 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 | NX-PAT-01 | ESLint `eslint-config-next/core-web-vitals` (`@next/next/no-img-element`, `no-html-link-for-pages`, `no-head-element`…) | files/eslint.config.mjs | block |
 
 - `next lint` was removed in Next.js 16 ([ESLint](https://nextjs.org/docs/app/api-reference/config/eslint)): the gate runs ESLint directly. `files/eslint.config.mjs` is the config `create-next-app` writes; a project's own config wins.
-- `eslint-config-next` sets `no-unused-vars`, `no-img-element` and `no-head-element` to `warn`; the gate command raises them to errors with `--rule`, so they block whatever the project's config says.
+- `eslint-config-next` sets `no-unused-vars`, `no-img-element` and `no-head-element` to `warn`; `files/eslint.config.mjs` raises them to `error` (when a project keeps a custom config, `init` reports any uncovered rule instead of forcing `--rule`).
 - `core-web-vitals` includes `eslint-plugin-react-hooks`, which checks the enforced rules of the `react-core` add-on.
 - `next typegen` writes the route types (`PageProps`, `LayoutProps`, typed links) before `tsc` runs ([TypeScript](https://nextjs.org/docs/app/api-reference/config/typescript)).
 
-Dev dependencies: `prettier`, `eslint`, `eslint-config-next`, `typescript` (`create-next-app` installs all but Prettier).
+Dev dependencies: `prettier`, `eslint`, `eslint-config-next`, `typescript`, `@types/react`, `@types/node` (`create-next-app` installs all but Prettier).
 
 ## Review checklist
 - NX-MAP-01 `src/app/` holds only routing files.

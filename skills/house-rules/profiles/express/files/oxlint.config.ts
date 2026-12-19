@@ -1,4 +1,4 @@
-// oxlint config for the house-rules `express` profile (needs the Node `oxlint` package). Run as `oxlint -f agent --quiet`.
+// oxlint config for the house-rules `express` profile (needs the Node `oxlint` package). Run as `oxlint --quiet`.
 // Layer rules match the import string by file role (`<domain>.<role>.ts`), so a new domain is covered without
 // editing this file. When several overrides match a file the last one wins, so each role repeats the
 // cross-domain group.

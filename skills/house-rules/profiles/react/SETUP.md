@@ -18,7 +18,7 @@ The first variant whose condition holds replaces the dev tools command, the lint
 | `eslint` | the folder has a file matching `eslint.config.*` | see below |
 
 `eslint` (RE-CHO-06: a project that already uses ESLint keeps it):
-- Dev tools command: `npm install -D prettier typescript eslint@9 @eslint/js@9 typescript-eslint eslint-plugin-react-hooks eslint-plugin-import eslint-import-resolver-typescript eslint-config-prettier globals`
+- Dev tools command: `npm install -D prettier typescript @types/react @types/react-dom eslint@9 @eslint/js@9 typescript-eslint eslint-plugin-react-hooks eslint-plugin-import eslint-import-resolver-typescript eslint-config-prettier globals`
 - Lint: `npx eslint {files}`. Lint fix: `npx eslint --fix {files}`.
 - Files to copy, instead of the table below:
 
@@ -32,7 +32,7 @@ The first variant whose condition holds replaces the dev tools command, the lint
 - Included when their own detect holds: `css`, `scss`, `tailwind`.
 
 ## Dev tools
-`npm install -D prettier typescript oxlint` (the `eslint` variant has its own command, above). The add-ons' tools are appended to the command (`references/init.md`).
+`npm install -D prettier typescript oxlint @types/react @types/react-dom` (the `eslint` variant has its own command, above). The add-ons' tools are appended to the command (`references/init.md`).
 
 ## Files to copy
 | source | target | skip if exists | replaces (ask first) | how |
@@ -63,7 +63,7 @@ Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
 | lint fix | `npx oxlint --fix {files}` (`eslint` variant: `npx eslint --fix {files}`) | changed files |
 | format all (once, in its own commit) | `npx prettier --write "src/**/*.{ts,tsx}"` | whole project |
 
-Add-on linters (stylelint) follow the add-ons' own `SETUP.md`.
+Add-on linters (stylelint) follow the add-ons' own `SETUP.md`. When `css`, `scss`, or `tailwind` add-ons apply, `format fix` (and `format all`) also include `.css` / `.scss` files under `src/`.
 
 ## Notes
 - `oxlint --quiet` drops warnings, so only errors are shown.

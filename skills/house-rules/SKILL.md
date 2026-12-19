@@ -1,6 +1,6 @@
 ---
 name: house-rules
-description: "Use when writing, changing or reviewing code in a project: before creating any file, component, page, function, type, model, route or test; when writing a task spec or a prompt for another coding agent; when setting up coding standards or lint gates; when asked to analyse how a codebase is structured."
+description: "Use when setting up or updating project coding rules and lint gates (init, update, global); when learning conventions from an existing repo (analyze); when doing a structured code review of a diff; when writing a code task spec or a delegation prompt for another agent; or when a project's house-rules card does not cover the current coding case."
 license: Apache-2.0
 ---
 
@@ -18,15 +18,15 @@ There is no house-rules program: every step is done by you, following these file
 |---|---|---|
 | `apply` | Every coding task: before creating anything, while writing, before saying done. This is the default. | `references/apply.md` |
 | `analyze <path>` | The user asks to learn their own conventions from a repo they wrote. Read-only on that repo. | `references/analyze.md` |
-| `init` | Setting up a project: new (write the rules and the check commands) or existing (record where its layout differs from the profile; refactoring only on request). `init --like <user-profile>` also takes your naming and folder split from a profile of another stack. | `references/init.md` |
-| `update` | Refreshing the house-rules files of a project set up earlier, after the skill or the profile changed. `update --all <folder>` does it for every project under a folder, one at a time. | `references/init.md` (update section) |
+| `init` | Setting up a project: new (write the rules and the check commands) or existing (record where its layout differs from the profile; refactoring only on request). `init --like <user-profile>` also takes your naming and folder split from a profile of another stack. | `references/init.md` (`--like` also reads `references/like.md`) |
+| `update` | Refreshing the house-rules files of a project set up earlier, after the skill or the profile changed. `update --all <folder>` does it for every project under a folder, one at a time. | `references/update.md` |
 | `global` | Once per machine, on request: writes the rule that makes agents read a project's card, in each agent's global instruction file. | `references/global.md` |
 
 ## First run
 
-When a project has no house-rules card (no `<!-- house-rules:start` marker in its `CLAUDE.md` / `AGENTS.md`), tell the user once:
+When invoked on a project that has no house-rules card (no `<!-- house-rules:start` marker in its `CLAUDE.md` / `AGENTS.md`), mention once:
 
-> Installed: general clean-code principles and the standard profile for your stack. To follow your own workflow, run `/house-rules analyze <path to a repo you wrote yourself>` (it reads the code and costs tokens), then confirm the final report.
+> This project is not set up with house-rules yet. Run `/house-rules init` to set up the standard profile for your stack (or `/house-rules analyze <path to a repo you wrote>` first to create your own profile).
 
 ## What to read
 

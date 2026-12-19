@@ -1,0 +1,20 @@
+# init --like — taking your structure from another stack
+
+A user who has a profile of their own for one stack (`react-scss-vite`) can take its naming and folder split into a project of a stack they have no profile for (`astro`). The published profile stays the base; only the rules below are taken, as deviations. Nothing else is merged, and no new profile is written.
+
+1. When:
+   - the user wrote `init --like <id>`: `<id>` is a folder in `~/.house-rules/profiles/`. If it does not exist, say so and list the ones that do;
+   - without `--like`: the part takes a published profile and `~/.house-rules/profiles/` holds profiles of other stacks. Add one plan line per such profile (at most three) in `references/init.md` step 3: `ASK like <id>: take your naming and folder split from your profile <id>?`. No answer, or no: nothing is taken.
+   A part that takes a user profile skips this flow.
+2. Read `## Map`, `## Naming` and `## Choices` of both profiles: `<id>` (the source) and the part's profile (the target).
+3. Taken from the source, when the target has the same kind of thing: names of files, folders and components; how components are split (generic, domain, app shell); how shared types, enums, pure helpers and design tokens are named and split; the styling option, if the target offers it in its own `## Choices`. A kind keeps the target's folder (shared types in Astro stay under `src/lib/`, tokens under `src/styles/`): only the names and the split inside it are taken. Use a source folder only for a kind the target has no folder for, and mark that line `new folder`.
+4. Never taken: anything the target's framework reserves or its documentation prescribes, such as reserved folders, routing and route file names (in Astro the file name is the URL); state management; libraries and dependencies; the target's Layers, Protected paths, Gates and check commands. When a source rule contradicts a target rule that cites the framework's documentation, the target wins. Naming taken from the source applies to every file except the ones the framework names.
+5. Go through every rule of those three sections of the source, one by one:
+   - the target has the same kind and the rule is not in point 4: a taken line, in the format of `deviations.md` (`references/profile-contract.md`). It names the target rule it changes, or, for a Map entry, the target folder: `AS-CHO-04: folder names camelCase (from react-scss-vite RS-NAM-01)`, `generic component: src/components/ui/<componentName>/<ComponentName>.astro (profile: src/components/ui/; from react-scss-vite RS-MAP-02)`;
+   - otherwise a not-taken line with the reason: `RS-MAP-01 pages in src/pages/<pageName>/<PageName>Page.tsx (route file names belong to Astro, AS-NAM-02)`, `RS-CHO-02 Redux and contexts (state management is never taken)`.
+   When a taken rule only repeats a value already in another taken line (the tokens file name taken for both the profile's styling choice and an add-on's Map rule), add its rule ID to that line (`AS-CHO-01, SC-MAP-01: …`) instead of writing a second line.
+   The plan (`references/init.md`, step 3) is complete only with both lists, and only when every rule ID of those three sections of the source is in exactly one of them. List the IDs first, then check that none is missing (naming rules are easy to skip: `RS-NAM-02` file names, taken except for the files the framework names).
+6. In the plan (`references/init.md`, step 3), under the part, after the layout differences (`references/init.md`, step 8): `Taken from <id>:` and `Not taken from <id>:`, one line each.
+7. After the user's OK, the taken lines go in `.house-rules/deviations.md` (`references/init.md`, step 4.6) and in the card's `This project:` list (`references/init.md`, step 5), after the layout differences of step 8, one line each, `- ` followed by the line as written in `deviations.md`, so every task sees them.
+
+Running `init` or `update` again keeps these lines: `deviations.md` is never rewritten, and the card's `This project:` list is written again from it.

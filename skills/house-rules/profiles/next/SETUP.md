@@ -13,7 +13,7 @@ Evidence for a part: the condition above, and how many source files import `next
 - Included when their own detect holds: `css`, `scss`, `tailwind`.
 
 ## Dev tools
-`npm install -D prettier eslint eslint-config-next typescript`. The add-ons' tools are appended to the command (`references/init.md`).
+`npm install -D prettier eslint eslint-config-next typescript @types/react @types/node`. The add-ons' tools are appended to the command (`references/init.md`).
 
 ## Files to copy
 | source | target | skip if exists | replaces (ask first) | how |
@@ -27,7 +27,7 @@ Evidence for a part: the condition above, and how many source files import `next
 | step | command | scope |
 |---|---|---|
 | format fix | `npx prettier --write {files}` | changed files |
-| lint | `npx eslint --rule '{"@typescript-eslint/no-unused-vars": "error", "@next/next/no-img-element": "error", "@next/next/no-head-element": "error"}' {files}` | changed files |
+| lint | `npx eslint {files}` | changed files |
 | typecheck | `npx next typegen && npx tsc --noEmit --incremental false --pretty false` | whole project |
 
 Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
@@ -36,10 +36,10 @@ Not on the card (pre-commit, CI, one-time formatting; `references/checks.md`):
 |---|---|---|
 | format check | `npx prettier --check {files}` | changed files |
 | lint fix | `npx eslint --fix {files}` | changed files |
-| format all (once, in its own commit) | `npx prettier --write "src/**/*.{ts,tsx}"` | whole project |
+| format all (once, in its own commit) | `npx prettier --write "src/**/*.{ts,tsx}"` when `src/` exists; otherwise the existing top-level code folders (`"app/**/*.{ts,tsx}"` plus any existing `components/`, `features/`, `lib/`); include `.css` / `.scss` when styling add-ons apply | whole project |
 
-Add-on linters (stylelint) follow the add-ons' own `SETUP.md`.
+Add-on linters (stylelint) follow the add-ons' own `SETUP.md`. When `css`, `scss`, or `tailwind` add-ons apply, `format fix` also includes `.css` / `.scss` files.
 
 ## Notes
-- `next lint` was removed in Next.js 16: ESLint runs directly, with `eslint-config-next`. That config sets unused code and the `<img>` / `<head>` rules to `warn`; `--rule` makes the enforced ones errors whatever the project's own config says (CORE-DONE-03, NX-PAT-01).
+- `next lint` was removed in Next.js 16: ESLint runs directly, with `eslint-config-next`. That config sets unused code and the `<img>` / `<head>` rules to `warn`; `files/eslint.config.mjs` raises them to `error` (CORE-DONE-03, NX-PAT-01), so projects keeping a custom `eslint.config.*` will not crash on missing plugin rules (`init` reports any uncovered rules instead).
 - `next typegen` writes the route types (`PageProps`, `LayoutProps`, typed links) that `tsc` needs.

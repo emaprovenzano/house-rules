@@ -121,7 +121,7 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 
 - oxlint does not read `.astro` files, so this profile uses ESLint with `eslint-plugin-astro` (community plugin; its 3.x needs ESLint 10 and Node 22.22.3+ or 24.16+).
 - `astro check` needs `@astrojs/check` and `typescript`; it type-checks `.astro` and `.ts` files and blocks only on errors (`--minimumSeverity error`).
-- Styles inside `.astro` `<style>` blocks are not linted by the styling add-ons, which check `.css` and `.scss` files.
+- With the `css` or `scss` add-on, Stylelint also lints `<style>` blocks inside `.astro` files via `postcss-html` (configured in `SETUP.md`).
 - With React islands, `eslint.config.js` applies `eslint-plugin-react-hooks` if it is installed (react-core add-on).
 
 Dev dependencies: `prettier`, `prettier-plugin-astro`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`, `@astrojs/check`, `typescript`.

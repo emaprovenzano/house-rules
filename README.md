@@ -8,7 +8,7 @@
 
 Look at what exists before writing · reuse instead of rewriting · put each thing where the project's map says · leave formatting and linting to the project's own tools.
 
-![version](https://img.shields.io/badge/version-0.2.2-blue)
+![version](https://img.shields.io/badge/version-0.2.3-blue)
 ![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 

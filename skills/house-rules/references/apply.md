@@ -16,7 +16,7 @@ The default mode, for every coding task. The project's `CLAUDE.md` / `AGENTS.md`
 - Leave layout to the formatter (CORE-FORMAT-01).
 
 ## 3. Before saying done
-- Run the card's `Checks:` command once, as one shell command, after your last edit, only on the code files you changed (lint, typecheck and boundaries first, the format fix last). Fix what it reports and run the whole command again only if you changed something. Write new code in the formatter's style (its config file) so the format fix has little to change; after it, re-read a file before editing it again.
+- Run the card's `Checks:` command once, as one shell command, after your last edit, only on the code files you changed (lint, typecheck and boundaries first, the format fix last, preserving a non-zero exit code if any step fails). Omit any file-scoped step whose changed-files list for its extensions is empty rather than invoking it with zero files. Fix what it reports and run the whole command again only if you changed something. Write new code in the formatter's style (its config file) so the format fix has little to change; after it, re-read a file before editing it again.
 - If a command cannot run (tool missing, crash), say so to the user and do not say the checks passed.
 - A change to what wires the app together (router, entry file, root component, app factory, dependency setup) is checked by running the app: the end-to-end tests, or opening it in a browser or calling it. Unit tests often build their own router or app and stay green when the real one is broken.
 - Re-read the card's "Before writing" and "While writing" lines against the files you created or changed. The full `## Review checklist` is for reviews, not for every task.

@@ -141,7 +141,7 @@ Defaults for a new project. An existing project's choice, or the user profile, w
 | CORE-FORMAT-01 | `prettier --check` on changed files | files/.prettierrc | block |
 | CORE-DONE-03 | `tsc --noEmit` with `noUnusedLocals`, `noUnusedParameters`, run on the root `tsconfig.json` (if it lists files) and on each project in its `references`, one command each (`SETUP.md`); never `tsc -b` (TS6310, `*.tsbuildinfo`); linter `no-unused-vars` | project `tsconfig*.json`; files/oxlint.config.ts or files/eslint.config.js | block |
 | RE-LAY-01, RE-LAY-02 | oxlint `no-restricted-imports` per folder (one override per feature and per domain folder, built from `src/features/` and `src/components/`); ESLint `import/no-restricted-paths` (same zones, on the resolved file) | files/oxlint.config.ts; files/eslint.config.js | block |
-| RE-PAT-03 | oxlint `import/no-relative-parent-imports`. Not available with ESLint: its version of the rule also rejects `@/` imports, so there it is a review item | files/oxlint.config.ts | block (oxlint) |
+| RE-PAT-03 | oxlint `no-restricted-imports` (`../*`, `../**`). Not available with ESLint: its `no-relative-parent-imports` rule also rejects `@/` imports, and `no-restricted-imports` would be wiped by per-folder overrides, so there it is a review item | files/oxlint.config.ts | block (oxlint) |
 
 Two linters, one per project (RE-CHO-06):
 - **oxlint** (default): works with TypeScript 7. Needs the Node `oxlint` package and Node 22.18+ or 24+ for the TypeScript config. `oxlint.config.ts` cannot sit next to a `.oxlintrc.json`: `init` shows the template's file and replaces it only with the user's OK (the shipped config already contains the template's rules).
@@ -149,7 +149,7 @@ Two linters, one per project (RE-CHO-06):
 
 Prettier and the linter do not overlap: with ESLint, `eslint-config-prettier` turns off the rules Prettier handles, and `eslint-plugin-prettier` is not used ([Prettier docs](https://prettier.io/docs/integrating-with-linters)). The build tool does not check types, so `tsc` is a separate gate. `files/.prettierrc` holds Prettier's defaults; a new project's template may use another style (the Vite template uses `semi: false`, `singleQuote: true`), so `init` formats the whole project once, in its own commit, before the first task (CORE-FORMAT-02). A project's own Prettier config always wins.
 
-Dev dependencies for the checks: `prettier` and `typescript`, plus
+Dev dependencies for the checks: `prettier`, `typescript`, `@types/react` and `@types/react-dom`, plus
 - oxlint: `oxlint`;
 - ESLint: `eslint@9`, `@eslint/js@9`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-import`, `eslint-import-resolver-typescript`, `eslint-config-prettier`, `globals`.
 

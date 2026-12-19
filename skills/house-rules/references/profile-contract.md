@@ -40,7 +40,7 @@ The setup part of the profile, read by the agent when it sets a project up or up
 | `## Variants` | Optional. One row per variant: name, condition, what changes (commands, files, dev tools). The first variant whose condition holds applies. |
 | `## Add-ons` | Optional, profiles only. Add-ons always included, and add-ons included when their own `## Detect` holds. |
 | `## Dev tools` | The exact command that installs the tools the checks need (`npm install -D ...`, `uv add --dev ...`); for tools no single command installs (Maven plugins), the names to look for in the project file and where to copy them from. |
-| `## Files to copy` | Table `source (files/...) / target / skip if exists / replaces (ask first) / how`. `skip if exists`: globs; when one matches, the project's config wins. `replaces`: a file that cannot coexist with the target; it is replaced only with the user's OK. `how`: `copy`, `append missing tables` (TOML targets: add only the tables the target lacks), `add plugins to existing config` (Prettier plugins) or `add to the existing ESLint config (ask first)` (the file is copied to `target` and the project's `eslint.config.*` is edited, with the user's OK, as the profile's `SETUP.md` says). |
+| `## Files to copy` | Table `source (files/...) / target / skip if exists / replaces (ask first) / how`. `skip if exists`: globs; when one matches, the project's config wins. `replaces`: a file that cannot coexist with the target; it is replaced only with the user's OK. `how`: `copy`, `append missing tables` (TOML targets: add only the tables the target lacks), or `add plugins to existing config` (Prettier plugins). |
 | `## Checks` | Table `step / command / scope`, in this order: format fix, lint, typecheck, boundaries, then the extra linters of the add-ons. `{files}` = the changed files with the extensions the stack's code uses; `{package}` = the code root. A tool the stack lacks: write `none`. Commands must leave no file in the project (`tsc --noEmit --incremental false`). Commands used outside the card (format check, lint fix, one-time formatting of the whole project) go in a second table below the first. |
 | `## Notes` | Why a command is written as it is. |
 
@@ -90,7 +90,7 @@ Every normative rule is one bullet:
   - a rule changed: `<RULE-ID>: <the rule as it is in this project>`, for example `AS-CHO-04: folder names camelCase`;
   - a rule disabled: `<RULE-ID>: off (<reason>)`;
   - a Map entry the project keeps elsewhere: `<kind>: <project folder> (profile: <profile folder>)`;
-  - a line taken from another profile by `init --like` (`references/init.md`, step 9) ends with `(from <profile id> <source rule ID>)`, or with `; from <profile id> <source rule ID>` inside the parentheses of a Map line.
+  - a line taken from another profile by `init --like` (`references/like.md`) ends with `(from <profile id> <source rule ID>)`, or with `; from <profile id> <source rule ID>` inside the parentheses of a Map line.
 
 Example of an analyzed rule:
 ```

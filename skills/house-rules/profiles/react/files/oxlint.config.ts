@@ -22,10 +22,15 @@ const features = subfolders("features");
 const domains = subfolders("components").filter((name) => !GENERIC.includes(name));
 const domainComponents = ["@/components/*/**", ...GENERIC.map((name) => `!@/components/${name}/**`)];
 
+const noParentImport = {
+  group: ["../*", "../**"],
+  message: "RE-PAT-03: import from a parent folder with `@/`, never `../`.",
+};
+
 type Restriction = ["error", { patterns: { group: string[]; message: string }[] }];
 
 function restrict(files: string[], group: string[], message: string) {
-  const rule: Restriction = ["error", { patterns: [{ group, message }] }];
+  const rule: Restriction = ["error", { patterns: [noParentImport, { group, message }] }];
   return { files, rules: { "no-restricted-imports": rule } };
 }
 
@@ -38,7 +43,7 @@ export default defineConfig({
     "react/only-export-components": ["warn", { allowConstantExport: true }],
     "no-unused-vars": "error",
     // RE-PAT-03: imports from a parent folder use the `@/` alias.
-    "import/no-relative-parent-imports": "error",
+    "no-restricted-imports": ["error", { patterns: [noParentImport] }],
   },
   overrides: [
     // RE-LAY-01, RE-LAY-02: a feature imports only from itself and shared code, never components or app.
