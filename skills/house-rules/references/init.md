@@ -4,7 +4,7 @@ There is no setup program: you do every step below, following these files. The r
 
 Write and edit files with your file tools (write, edit, apply patch), one file per call. Copying a file as it is may use `cp`. Never compose a file in the shell (`cat > file`, heredocs, `echo >`, `cat >>`, `sed -i`, a script that writes it), and never run a command that waits on standard input: it can hang the session. A file built from pieces of other files (`checklist.md`, a template with a changed line, the card): read the pieces, then write the whole file with one write call. To add the card to an existing `CLAUDE.md` / `AGENTS.md`, edit that file: the card goes after its last line.
 
-`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.3`.
+`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.4`.
 
 ## Steps
 
@@ -88,12 +88,12 @@ Never overwrite an existing config. Replace a file in `replaces` only with the u
 Ask which agents the user works with: Claude Code reads `CLAUDE.md`; Codex and OpenCode read `AGENTS.md`. Default: both files. Write the same card block in each file, in each part.
 
 The block is these lines, in this order:
-1. `<!-- house-rules:start profile=<id> version=0.2.3 -->`, with the profile's id.
+1. `<!-- house-rules:start profile=<id> version=0.2.4 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
    - if `deviations.md` holds any line (layout differences of step 8, lines taken by `references/like.md`, choices the user made, now or in an earlier run), the `This project:` list (step 8.4 and `references/like.md`) as one paragraph, after the add-on lines and just before `Checks:`. Every line other than a step 8 layout pair is `- ` followed by the `deviations.md` line copied word for word: never reworded, shortened or merged;
    - `{{PACKAGE}}` replaced by the code root;
-   - `{{CHECKS}}` replaced by `run this as one shell command, once, after your last edit (omit any file-scoped step with no matching changed files); if it reports something, fix it and run the whole command again; if a check cannot run, say so to the user:` followed by a space and one command in backticks built as `rc=0; <cmd1> || rc=1; <cmd2> || rc=1; ...; exit $rc` with the commands of step 2.6 in this order: lint, typecheck, boundaries, add-on linters, then the format fix last (so every check runs even when an earlier one fails, while preserving a non-zero exit code); ending with a period. `{files}` is written `<changed files>` followed by the extensions of the step's `{files}` (`<changed .astro .ts .tsx .js .mjs files>`), so docs and content files are never formatted or linted. When the profile's `format fix` uses Prettier (`npx prettier --write ...`) and a styling add-on (`css`, `scss`, or `tailwind`) applies, include that add-on's style extension (`.css` for `css`/`tailwind`, `.scss` for `scss`) in the `format fix` step's `{files}` extensions (never `.md` or docs). For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
+   - `{{CHECKS}}` replaced by `run this as one shell command, once, after your last edit (omit any file-scoped step with no matching changed files); if it reports something, fix it and run the whole command again; if a check cannot run, say so to the user:` followed by a space and one command in backticks built as `rc=0; <cmd1> || rc=1; <cmd2> || rc=1; ...; exit $rc` with the commands of step 2.6 in this order: lint, typecheck, boundaries, add-on linters, then the format fix last (so every check runs even when an earlier one fails, while preserving a non-zero exit code); ending with a period. `{files}` is written `<changed files>` followed by the extensions of the step's `{files}` (`<changed .astro .ts .tsx .js .mjs files>`), so docs and content files are never formatted or linted. When the profile's `format fix` uses Prettier (`npx prettier --write ...`), the `format fix` step's `{files}` extensions are the ones `## Checks` gives the format steps, plus the style extension of a styling add-on that applies (`.css` for `css`/`tailwind`, `.scss` for `scss`); never `.md` or docs. A profile written before that rule (its `{files}` names only code extensions) still gets the extension of the `.css` / `.scss` files in the part's source folder. For `react`, the typecheck gives one command per tsconfig, with the real tsconfig paths. For `spring`, see its `SETUP.md`.
 3. If the part has `graphify-out/graph.json`, after a blank line, this line as it is (its backticks are part of the text):
    ```
    Code graph: this project has `graphify-out/graph.json`. Before creating anything, run `graphify query "<what you need>"` to find existing pieces to reuse, then open the file to confirm (the graph can be out of date).
@@ -105,7 +105,7 @@ If the file already has a block (a line starting with `<!-- house-rules:start` a
 ### 6. A repository with several parts
 The repository root gets a card too, in `CLAUDE.md` and / or `AGENTS.md`, listing the parts and where each part's card is:
 ```
-<!-- house-rules:start profile=workspace version=0.2.3 -->
+<!-- house-rules:start profile=workspace version=0.2.4 -->
 house-rules: this folder holds parts with their own code rules. Before changing files in a part, read its rules.
 - backend/ : backend/CLAUDE.md
 - frontend/ : frontend/CLAUDE.md

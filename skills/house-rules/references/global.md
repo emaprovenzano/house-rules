@@ -20,7 +20,7 @@ Writes one rule in each agent's global instruction file, so the agent reads a pr
 
 ## Block
 ```markdown
-<!-- house-rules:global:start version=0.2.3 -->
+<!-- house-rules:global:start version=0.2.4 -->
 ## house-rules
 - Once per task, before the first file edit, find the nearest folder above the file that contains `.house-rules/` (stop at the git repository root). If found, read the house-rules block in that folder's `AGENTS.md` (or `CLAUDE.md`) and its `.house-rules/deviations.md`, and follow them. Load the `house-rules` skill only for a review, `init` / `update` / `analyze`, or a case the card does not cover.
 <!-- house-rules:global:end -->
