@@ -8,7 +8,7 @@
 
 Look at what exists before writing · reuse instead of rewriting · put each thing where the map says · leave formatting and linting to your own tools.
 
-![version](https://img.shields.io/badge/version-0.2.5-blue)
+![version](https://img.shields.io/badge/version-0.2.6-blue)
 ![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 
@@ -55,7 +55,7 @@ In multi-stack repos (`backend/` + `frontend/`, `apps/*`), each part gets its ow
 <summary>See what a generated card looks like (React)</summary>
 
 ```markdown
-<!-- house-rules:start profile=react version=0.2.5 -->
+<!-- house-rules:start profile=react version=0.2.6 -->
 ## Code rules (house-rules, profile `react`)
 Where things go:
 | What | Where |

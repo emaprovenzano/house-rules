@@ -4,7 +4,7 @@ There is no setup program: you do every step below, following these files. The r
 
 Write and edit files with your file tools (write, edit, apply patch), one file per call. Copying a file as it is may use `cp`. Never compose a file in the shell (`cat > file`, heredocs, `echo >`, `cat >>`, `sed -i`, a script that writes it), and never run a command that waits on standard input: it can hang the session. A file built from pieces of other files (`checklist.md`, a template with a changed line, the card): read the pieces, then write the whole file with one write call. To add the card to an existing `CLAUDE.md` / `AGENTS.md`, edit that file: the card goes after its last line.
 
-`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.5`.
+`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.6`.
 
 ## Steps
 
@@ -64,7 +64,7 @@ Profile: react (published, variant default, code root src) from <skill>/profiles
 Dev tools missing: oxlint, stylelint. Run: npm install -D oxlint stylelint
 Format the existing code once, after the install, in its own commit: npx prettier --write "src/**/*.{ts,tsx}"
 ```
-Wait for the user's OK. In the same message ask which agents use the project (step 5) and, when dev tools are missing, whether to install them now (step 7): the user answers all of it at once.
+Wait for the user's OK. A question that was cancelled, or that cannot be asked (a non-interactive run), is not an OK, even when the tool says to continue without an answer: write nothing, show the plan and the question in the reply, and stop there. In the same message ask which agents use the project (step 5) and, when dev tools are missing, whether to install them now (step 7): the user answers all of it at once.
 
 ### 4. Write the files
 For each part, in its folder:
@@ -88,7 +88,7 @@ Never overwrite an existing config. Replace a file in `replaces` only with the u
 Ask which agents the user works with: Claude Code reads `CLAUDE.md`; Codex and OpenCode read `AGENTS.md`. Default: both files. Write the same card block in each file, in each part.
 
 The block is these lines, in this order:
-1. `<!-- house-rules:start profile=<id> version=0.2.5 -->`, with the profile's id.
+1. `<!-- house-rules:start profile=<id> version=0.2.6 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
    - if `deviations.md` holds any line (layout differences of step 8, lines taken by `references/like.md`, choices the user made, now or in an earlier run), the `This project:` list (step 8.4 and `references/like.md`) as one paragraph, after the add-on lines and just before `Checks:`. Every line other than a step 8 layout pair is `- ` followed by the `deviations.md` line copied word for word: never reworded, shortened or merged;
@@ -105,7 +105,7 @@ If the file already has a block (a line starting with `<!-- house-rules:start` a
 ### 6. A repository with several parts
 The repository root gets a card too, in `CLAUDE.md` and / or `AGENTS.md`, listing the parts and where each part's card is:
 ```
-<!-- house-rules:start profile=workspace version=0.2.5 -->
+<!-- house-rules:start profile=workspace version=0.2.6 -->
 house-rules: this folder holds parts with their own code rules. Before changing files in a part, read its rules.
 - backend/ : backend/CLAUDE.md
 - frontend/ : frontend/CLAUDE.md
