@@ -8,7 +8,7 @@
 
 Look at what exists before writing · reuse instead of rewriting · put each thing where the map says · leave formatting and linting to your own tools.
 
-![version](https://img.shields.io/badge/version-0.2.4-blue)
+![version](https://img.shields.io/badge/version-0.2.5-blue)
 ![runtime](https://img.shields.io/badge/runtime-none%20(text%20only)-brightgreen)
 ![license](https://img.shields.io/badge/license-Apache--2.0-green)
 
@@ -55,7 +55,7 @@ In multi-stack repos (`backend/` + `frontend/`, `apps/*`), each part gets its ow
 <summary>See what a generated card looks like (React)</summary>
 
 ```markdown
-<!-- house-rules:start profile=react version=0.2.4 -->
+<!-- house-rules:start profile=react version=0.2.5 -->
 ## Code rules (house-rules, profile `react`)
 Where things go:
 | What | Where |
@@ -108,7 +108,7 @@ Tested on a FastAPI backend + React frontend (the official full-stack template),
 | Runs the card's checks before saying done, unprompted | ✅ | ✅ | ✅ |
 | Fixes what the checks report, never "done" with open errors | ✅ | ✅ | ✅ |
 | Updates every caller when a function changes | ✅ | ✅ | ✅ |
-| `init` done by the agent (plan, questions, files, card) | ✅ | not tested yet | not tested yet |
+| `init` done by the agent (plan, questions, files, card) | ✅ | ✅ | ✅ |
 
 Agents read the card of the folder they start in; OpenCode also loads it when opening a file in a subfolder, Codex does not. Running `/house-rules global` covers both cases.
 
@@ -123,7 +123,7 @@ Agents read the card of the folder they start in; OpenCode also loads it when op
 | `express` | Express + TypeScript | Prettier | oxlint | tsc | checked (oxlint) |
 | `spring` | Spring Boot + Maven | Spotless | Checkstyle | `mvn compile` | checked (Checkstyle, Modulith) |
 
-"Checked" means a tool blocks wrong imports; "review" means it is verified in the review checklist. `react`, `fastapi`, and `astro` have been tested live; `next`, `express`, and `spring` were ported from the same rules and have not been run on a real project yet.
+"Checked" means a tool blocks wrong imports; "review" means it is verified in the review checklist. `react`, `fastapi`, and `astro` have been tested live on coding tasks; for `next`, `express`, and `spring` the setup and the checks have been run on sample projects (a new Next.js app, a Prisma Express example, Spring PetClinic), not yet daily coding tasks.
 
 - **Add-ons** (applied automatically when detected): `css`, `scss`, `tailwind` (Stylelint, Tailwind class order) and `react-core` (shared by `react`, `next`, and React islands in `astro`).
 - **Your own profiles:** drop a profile in `~/.house-rules/profiles/<id>/` (or generate one with `analyze`) and it takes precedence over the published one for the same stack. Format: `skills/house-rules/references/profile-contract.md`.

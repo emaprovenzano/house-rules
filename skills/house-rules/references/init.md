@@ -4,7 +4,7 @@ There is no setup program: you do every step below, following these files. The r
 
 Write and edit files with your file tools (write, edit, apply patch), one file per call. Copying a file as it is may use `cp`. Never compose a file in the shell (`cat > file`, heredocs, `echo >`, `cat >>`, `sed -i`, a script that writes it), and never run a command that waits on standard input: it can hang the session. A file built from pieces of other files (`checklist.md`, a template with a changed line, the card): read the pieces, then write the whole file with one write call. To add the card to an existing `CLAUDE.md` / `AGENTS.md`, edit that file: the card goes after its last line.
 
-`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.4`.
+`<skill>` is the folder of this skill: profiles in `<skill>/profiles/<id>/`, add-ons in `<skill>/addons/<id>/`. The version written in the card marker is `0.2.5`.
 
 ## Steps
 
@@ -41,10 +41,10 @@ Before showing it, read every file it depends on: the `SETUP.md` of the profile 
 The files, in this order: `.house-rules/principles.md`, `.house-rules/profile.md`, `.house-rules/addons/<id>.md` for each add-on, `.house-rules/templates/<path>` for each file in the profile's `templates/`, `.house-rules/checklist.md`, `.house-rules/deviations.md` (`keep` if it exists, else `write`), the rows of `## Files to copy` (profile, then add-ons), then the card file(s).
 
 Then:
-- `Dev tools missing: <command>`, when something is missing. The tools are the words of the command after its first three words (`npm install -D`, `uv add --dev`), without options, each with a trailing `@<version>` removed (`@eslint/js@9` is `@eslint/js`). Check that each one is **installed**, not only named in a file, from the part's folder:
+- `Dev tools missing: <names>. Run: <command>`, when something is missing. The command installs **only the missing tools**, each written as in the profile's command (with its `@<version>`): a tool the project already has is never in it, because installing it again can move the project to another major version and break it. The tools to check are the words of the command after its first three words (`npm install -D`, `uv add --dev`), without options, each with a trailing `@<version>` removed (`@eslint/js@9` is `@eslint/js`). Check that each one is **installed**, not only named in a file, from the part's folder:
   - npm: the file `node_modules/<name>/package.json` exists in the part or in a parent folder up to the repository root (a workspace).
   - uv: `uv pip show <name>` exits 0 (it reads the project's `.venv`). Without uv: `python3 -m pip show <name>` in the project's environment.
-  - A tool that is in `package.json` / `pyproject.toml` but not installed: say `Dev tools declared but not installed: run npm install` (or `uv sync`), and keep it in the missing list until it is installed. A part with no `node_modules` (npm) or no `.venv` (uv) at all always gets this line.
+  - A tool that is in `package.json` / `pyproject.toml` but not installed: say `Dev tools declared but not installed: run npm install` (or `uv sync`). It is installed that way, at the project's own version: never add it to the command above. A part with no `node_modules` (npm) or no `.venv` (uv) at all always gets this line.
   For tools no single command installs (Maven), the names listed in `## Dev tools` of `SETUP.md` are looked for in `pom.xml`.
 - `ASK Biome`, when the part has `biome.json` or `biome.jsonc` and the profile copies a Prettier, oxlint or ESLint config: Biome already formats and lints these files, and two formatters on the same files undo each other. Ask the user: (a) keep Biome: skip the Prettier, oxlint and ESLint rows of `## Files to copy`, drop those tools from the dev tools command, and use `npx biome check --write {files}` as format fix (it formats, sorts imports and applies safe fixes, as the project's own `biome check` expects) and `npx biome lint {files}` as lint on the card (the typecheck stays); or (b) install the profile's tools anyway and remove Biome themselves. Write the answer in `deviations.md`.
 - `Format the existing code once, after the install, in its own commit: <format all command>`, when the profile has one in `## Checks` (not on the card). It is part of the plan, not a separate question: every later task then starts from formatted code, and the formatter only touches the lines the agent writes.
@@ -61,7 +61,7 @@ Profile: react (published, variant default, code root src) from <skill>/profiles
   keep   .prettierrc (existing config wins; house-rules `files/.prettierrc` not installed)
   ASK replace .oxlintrc.json (replace with oxlint.config.ts?)
   write  CLAUDE.md (house-rules card block)
-Dev tools missing: stylelint. Run: npm install -D prettier typescript oxlint stylelint
+Dev tools missing: oxlint, stylelint. Run: npm install -D oxlint stylelint
 Format the existing code once, after the install, in its own commit: npx prettier --write "src/**/*.{ts,tsx}"
 ```
 Wait for the user's OK. In the same message ask which agents use the project (step 5) and, when dev tools are missing, whether to install them now (step 7): the user answers all of it at once.
@@ -88,7 +88,7 @@ Never overwrite an existing config. Replace a file in `replaces` only with the u
 Ask which agents the user works with: Claude Code reads `CLAUDE.md`; Codex and OpenCode read `AGENTS.md`. Default: both files. Write the same card block in each file, in each part.
 
 The block is these lines, in this order:
-1. `<!-- house-rules:start profile=<id> version=0.2.4 -->`, with the profile's id.
+1. `<!-- house-rules:start profile=<id> version=0.2.5 -->`, with the profile's id.
 2. The card text: the profile's `CARD.md` without its first line, the HTML comment `<!-- ... -->` (everything up to and including the first `-->`), and without leading or trailing blank lines. **Copy it word for word.** Only these changes:
    - the card line of each add-on (`addons/<id>/CARD.md`, trimmed), in add-on order, one per line, inserted as one paragraph (blank line before and after) just before the line `Checks: {{CHECKS}}`;
    - if `deviations.md` holds any line (layout differences of step 8, lines taken by `references/like.md`, choices the user made, now or in an earlier run), the `This project:` list (step 8.4 and `references/like.md`) as one paragraph, after the add-on lines and just before `Checks:`. Every line other than a step 8 layout pair is `- ` followed by the `deviations.md` line copied word for word: never reworded, shortened or merged;
@@ -105,7 +105,7 @@ If the file already has a block (a line starting with `<!-- house-rules:start` a
 ### 6. A repository with several parts
 The repository root gets a card too, in `CLAUDE.md` and / or `AGENTS.md`, listing the parts and where each part's card is:
 ```
-<!-- house-rules:start profile=workspace version=0.2.4 -->
+<!-- house-rules:start profile=workspace version=0.2.5 -->
 house-rules: this folder holds parts with their own code rules. Before changing files in a part, read its rules.
 - backend/ : backend/CLAUDE.md
 - frontend/ : frontend/CLAUDE.md
@@ -114,14 +114,15 @@ house-rules: this folder holds parts with their own code rules. Before changing 
 That block is for `CLAUDE.md`. In `AGENTS.md` each row names the part's `AGENTS.md` (`- backend/ : backend/AGENTS.md`); check both files before the report. A session started inside a part reads that part's own card. Replace the block if there is one, as in step 5.
 
 ### 7. Dev tools
-Show the command from the plan. Run it, in the part's folder, only with the user's OK. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. After it ends, check again that each tool is installed, as in step 3, and say "installed" only for the ones that are; a command still running is not an install. Then run the card's format fix command on the config files you wrote in step 4 (the copies of `## Files to copy`), so they follow the project's formatter; this is not the one-time formatting. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). Then run the `format all` command (code files only, never docs or content such as `.md`). Tell the user to commit what it changed on its own, before the setup commit. If the tools were not installed, say that the formatting is not done and that until it is, the formatter will rewrite whole files in later tasks.
+Show the command from the plan (only the missing tools). Run it, in the part's folder, only with the user's OK. After it, the versions of the tools the project already had must be unchanged in `package.json` / `pyproject.toml`; if one moved, put it back and say so. If the user's answer to the plan did not say, ask again before the report: never leave the install only as a next step without asking. If it fails, report the failure and the exact command to run by hand. After it ends, check again that each tool is installed, as in step 3, and say "installed" only for the ones that are; a command still running is not an install. Then run the card's format fix command on the config files you wrote in step 4 (the copies of `## Files to copy`), so they follow the project's formatter; this is not the one-time formatting. Maven plugins and test dependencies are only shown (`pom.xml` is the user's). Then run the `format all` command (code files only, never docs or content such as `.md`). Tell the user to commit what it changed on its own, before the setup commit. If the tools were not installed, say that the formatting is not done and that until it is, the formatter will rewrite whole files in later tasks.
 
 ### 8. Existing code
 A project that already has source files is set up all the same: never stop or wait for a refactoring. The profile's Map and Layers apply to new code; existing code is not moved.
 1. Before writing the plan (step 3), compare the part's folders with the profile's Map (the "Where things go" table of `CARD.md`) and Layers. For each kind of thing the project already keeps somewhere else, note the pair, for example `routes/pages: src/routes/ (profile: src/app/routes/)`, `domain components: src/components/<Domain>/ (profile: src/components/<domain>/)`. Only folders that exist and hold code count; do not list what the project simply does not have yet.
+   Compare the calls between layers too: open two or three existing files of each kind and look at what they import or inject. When existing code skips a layer, note it as `layers: controllers call repositories directly (profile: controller → service → repository)`.
 2. Show these pairs in the plan, under the part, as `Existing layout differs from the profile:`.
 3. Write them in `.house-rules/deviations.md` (step 4.6), one line each: `<kind>: <project folder> (profile: <profile folder>)`.
-4. Put them on the card too (step 5): a line `This project:` followed by one line per pair, `- <kind>: <project folder>`, so new code goes where the same kind of code already is, not into a second, parallel structure.
+4. Put them on the card too (step 5): a line `This project:` followed by one line per pair, `- <kind>: <project folder>`, so new code goes where the same kind of code already is, not into a second, parallel structure. A `layers` pair is written on the card as `- layers: existing <kind> <what they do>; leave them as they are, new code follows the layers above. Lint errors about this on lines you did not write are not yours to fix: report them.`
 5. The report (step 9) ends with the offer of a structural refactoring plan, as a question (what moves, what is renamed, what is split, in steps, each behaviour-preserving and verified by the project's build and tests). Write the plan only if the user says yes.
 
 ### 9. Report

@@ -16,21 +16,25 @@ const noExpress = {
   message: "EX-LAY-01: no Express outside routers, controllers, core.",
 };
 
+type Restriction = [
+  "error",
+  {
+    paths: { name: string; message: string }[];
+    patterns: { group: string[]; message: string }[];
+  },
+];
+
 function restrict(
   files: string[],
   group: string[],
   message: string,
-  paths: object[] = [],
+  paths: { name: string; message: string }[] = [],
 ) {
-  return {
-    files,
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        { paths, patterns: [{ group, message }] },
-      ],
-    },
-  };
+  const rule: Restriction = [
+    "error",
+    { paths, patterns: [{ group, message }] },
+  ];
+  return { files, rules: { "no-restricted-imports": rule } };
 }
 
 export default defineConfig({
