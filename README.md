@@ -28,6 +28,12 @@ Coding agents duplicate helpers that already exist, invent parallel folders, and
 npx skills add emaprovenzano/house-rules -g
 ```
 
+> **About the security warning.** The installer may show a *Medium* risk from Snyk and preselect "No". It flags two things this skill does on purpose:
+> - **It changes your setup:** `init`, `update` and `global` write config and instruction files, and `init` can install dev tools. Each one shows its plan and waits for your OK.
+> - **It reads third-party docs:** the Next.js card points the agent to the documentation shipped inside the `next` package.
+>
+> The skill is text only, so you can read all of it before installing. [See the full report](https://skills.sh/emaprovenzano/house-rules/house-rules/security/snyk).
+
 Then, in your project, tell the agent:
 
 > Set up house-rules in this project.
